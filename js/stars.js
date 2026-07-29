@@ -93,25 +93,32 @@ addLayer("s", {
                 }], 
                 "blank",
                 ["display-text", function() {
-                    return "You gain x2 Presses at Progression Upgrades 30, 34, 37 and 39, x1.5 Presses at 150K Clicks, x2 at 2M, 200M, 2B and 10B and x3 at 30M. The mechanic is also not required for progression but will help."
+                    return "You gain 20% more Presses (compounding) every Progression Upgrade from 21 to 29, 40% from 30 to 35, 80% from 36 to 40. You also gain 50% more of the Presses every OoM of presses after 3. The mechanic is also not required for progression but will help."
                 }], 
                 "blank",
                 "blank",
                 ["clickable", 11],
             ],
-            unlocked() {return (hasUpgrade("n", 12))}
+            unlocked() {return (hasMilestone("st", 10))}
         },
     },
     clickCalc() {
         let cpc = new Decimal(1)
-        if (player.s.clicks.gte(1.5e5)) cpc = cpc.mul(1.5)
-        if (player.s.clicks.gte(2e6)) cpc = cpc.mul(2)
-        if (player.s.clicks.gte(3e7)) cpc = cpc.mul(3)
-        if (player.s.clicks.gte(2e8)) cpc = cpc.mul(2)
-        if (player.s.clicks.gte(2e9)) cpc = cpc.mul(2)
-        if (player.s.clicks.gte(1e10)) cpc = cpc.mul(2)
-        if (hasAchievement("a", 53)) cpc = cpc.mul(2)
-        if (hasMilestone("st", 25)) cpc = cpc.mul(2)
+        cpc = cpc.mul(new Decimal(1.5).pow(player.s.clicks.log10().sub(2).max(0).floor()))
+        if (hasUpgrade("g", 15)) cpc = cpc.mul(1.2)
+        if (hasUpgrade("s", 34)) cpc = cpc.mul(1.2)
+        if (hasUpgrade("s", 35)) cpc = cpc.mul(1.2)
+        if (hasUpgrade("s", 41)) cpc = cpc.mul(1.2)
+        if (hasUpgrade("n", 11)) cpc = cpc.mul(1.2)
+        if (hasUpgrade("n", 12)) cpc = cpc.mul(1.2)
+        if (hasUpgrade("n", 13)) cpc = cpc.mul(1.2)
+        if (hasMilestone("st", 12)) cpc = cpc.mul(1.2)
+        if (hasMilestone("st", 23)) cpc = cpc.mul(1.2)
+        if (hasMilestone("st", 25)) cpc = cpc.mul(1.4)
+        if (hasAchievement("a", 53)) cpc = cpc.mul(1.4)
+        if (hasUpgrade("st", 42)) cpc = cpc.mul(1.4)
+        if (getBuyableAmount("st", 12).gte(5)) cpc = cpc.mul(1.4)
+        if (hasUpgrade("st", 51)) cpc = cpc.mul(1.4)
         player.s.cpc = cpc
     },
     multCalc() {
@@ -152,7 +159,9 @@ addLayer("s", {
     clickables: {
         11: {
             title(){
-                title = "Hold to gain presses!"
+                title = "Hold to gain "
+                title = title + notationChooser(player.s.cpc)
+                title = title + " presses!"
                 return title
             },
             style() {return {
