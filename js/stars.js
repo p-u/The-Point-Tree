@@ -9,6 +9,16 @@ addLayer("s", {
         cmult: new Decimal(1),
         cpc: new Decimal(1),
         nebbyauto: false,
+        runes: {
+            name: ["Press", "Multi", "Nebby", "Basis", "Union", "Tracker", "Transform", "Revival", "Resurrection", "Centurion"],
+            baseChance: [1,15,110,670,5000,38100,900000,8.5e6,60e6,2.25e9],
+            level: [0,0,0,0,0,0,0,0,0,0],
+            nextLevelRunes: [1,1,1,1,1,1,1,1,1,1],
+            color: ["ffffff", "c9c8c7", "c9a581", "57c6c9", "4f55ff", "00059c", "75000c", "1ff8ff", "ffefb7", "000000"],
+            obtained: [0,0,0,0,0,0,0,0,0,0],
+            bulk: new Decimal(1),
+            luck: new Decimal(1)
+        }
     }},
     exponent() {
         let exp = 0.55
@@ -32,8 +42,6 @@ addLayer("s", {
                     return "Stars per sec: "+ notationChooser(getResetGain("s").div(Math.max(player.a.timeSinceLastReset, 0))) +"."
                 }], 
                 "blank",
-                "milestones",
-                "blank",
                 "upgrades",
                 "blank",
                 "blank",
@@ -45,7 +53,6 @@ addLayer("s", {
             content: [
                 "main-display",
                 "blank",
-                "milestones",
                 "blank",
                 "upgrades",
                 "blank",
@@ -61,8 +68,6 @@ addLayer("s", {
                 ["display-text", function() {
                     return "nett Stars (before Star Tier 25+'s Reality Breaking): "+ notationChooser(player.s.points.pow(player.st.points.div(20).add(1.25).pow(player.st.points.max(24).sub(24)))) +"."
                 }], 
-                "blank",
-                "milestones",
                 "blank",
                 "upgrades",
                 "blank",
@@ -82,29 +87,117 @@ addLayer("s", {
             ],
             unlocked() {return (hasMilestone("st", 4))}
         },
-        "Clicks": {
+        "Presses": {
             content: [
-                ["display-text", function() {
-                    return "<h2> You have "+ notationChooser(player.s.clicks) +" Presses. </h2>"
-                }], 
-                "blank",
-                ["display-text", function() {
-                    return "<h3> These Presses give boosts to all stats. x"+ notationChooser(player.s.cmult) +" Pre-Research Stats, and x"+ notationChooser(player.s.cmult.pow(0.5)) +" Research+ Stats </h3>. Presses can only be gotten via holding the button, not clicking it."
-                }], 
-                "blank",
-                ["display-text", function() {
-                    return "You gain 20% more Presses (compounding) every Progression Upgrade from 21 to 29, 40% from 30 to 35, 80% from 36 to 40. You also gain 50% more of the Presses every OoM of presses after 3. The mechanic is also not required for progression but will help."
-                }], 
-                "blank",
-                "blank",
-                ["clickable", 11],
+                ["microtabs", "pressesTabs"],
             ],
             unlocked() {return (hasMilestone("st", 10))}
         },
     },
+    microtabs: {
+        pressesTabs: {
+            "Main Presses": {
+                content: [
+                   ["display-text", function() {
+                        return "<h2> You have "+ notationChooser(player.s.clicks) +" Presses. </h2>"
+                    }], 
+                    "blank",
+                    ["display-text", function() {
+                        return "<h3> These Presses give boosts to all stats. x"+ notationChooser(player.s.cmult) +" Pre-Research Stats, and x"+ notationChooser(player.s.cmult.pow(0.5)) +" Research+ Stats </h3>. Presses can only be gotten via holding the button, not clicking it."
+                    }], 
+                    "blank",
+                    ["display-text", function() {
+                        return "You gain 20% more Presses (compounding) every Progression Upgrade from 21 to 29, 40% from 30 to 35, 80% from 36 to 40. You also gain 50% more of the Presses every OoM of presses after 3. The mechanic is also not required for progression but will help."
+                    }], 
+                    "blank",
+                    "milestones",
+                    "blank",
+                    "blank",
+                    ["clickable", 11],
+                ],
+            },
+            "Runes": {
+                content: [
+                   ["display-text", function() {
+                        return "<h2> You have "+ notationChooser(player.s.clicks) +" Presses. </h2>"
+                    }], 
+                    "blank",
+                    "blank",
+                   ["display-text", function() {
+                        return "<h2> The Presses Rune (Cost: 1,500 Presses) </h2>"
+                    }], 
+                    "blank",
+                   ["display-text", function() {
+                        let a = `<table>
+                                <tr>
+                                    <th>Rune Name</th>
+                                    <th>Rune Chance (Base)</th>
+                                    <th>Rune Chance (After Luck)</th>
+                                </tr>`
+                        for (let i = 0; i < player.s.runes.name.length; i++) {
+                            a = a + `<tr>
+                                    <td><span style="color: #${player.s.runes.color[i]};">${player.s.runes.name[i]}</span></td>`
+                            if (player.s.runes.obtained[i] > 0) {
+                                a = a + `<td>1/${notationChooser(player.s.runes.baseChance[i])}</td>
+                                        <td>1/${notationChooser(new Decimal(player.s.runes.baseChance[i]).div(player.s.runes.luck).max(1))}</td>
+                                         </tr>`
+                            } else {
+                                a = a + `<td>1/???</td>
+                                <td>1/???</td>
+                                </tr>`
+                            }
+                        }
+                        return a
+                    }], 
+                    "blank",
+                    ["clickable", 21],
+                    "blank",
+                    "blank",
+                    "blank",
+                   ["display-text", function() {
+                        return "<h2> Rune Stats </h2>"
+                    }], 
+                   ["display-text", function() {
+                        return `<h3> Rune Luck: ${player.s.runes.luck}x [This makes it easier for you to get rarer runes]<br>Rune Bulk:  ${player.s.runes.bulk} [You can open more runes at once, but it will also cost more!] </h2>`
+                    }], 
+                    "blank",
+                    "blank",
+                   ["display-text", function() {
+                        return "<h2> Runes Obtained </h2>"
+                    }], 
+                    "blank",
+                   ["display-text", function() {
+                        let a = `<table>
+                                <tr>
+                                    <th>Rune Name</th>
+                                    <th>Rune Level ([Current Runes]/[Next Level Runes])</th>
+                                    <th>Rune Effect</th>
+                                </tr>`
+                        for (let i = 0; i < player.s.runes.name.length; i++) {
+                            a = a + `<tr>
+                                    <td><span style="color: #${player.s.runes.color[i]};">${player.s.runes.name[i]}</span></td>`
+                            if (player.s.runes.obtained[i] > 0) {
+                                a = a + `<td>Level ${player.s.runes.level[i]} (${notationChooser(player.s.runes.obtained[i])}/${notationChooser(player.s.runes.nextLevelRunes[i])} runes to Level Up)</td>
+                                        <td>1/${notationChooser(new Decimal(player.s.runes.baseChance[i]).div(player.s.runes.luck).max(1))}</td>
+                                         </tr>`
+                            } else {
+                                a = a + `<td>You haven't obtained this rune yet!</td>
+                                <td>You haven't obtained this rune yet!</td>
+                                </tr>`
+                            }
+                        }
+                        return a
+                    }], 
+                ],
+                unlocked() {return (hasMilestone("s", 2))}
+            },
+        },
+    },
     clickCalc() {
         let cpc = new Decimal(1)
-        cpc = cpc.mul(new Decimal(1.5).pow(player.s.clicks.log10().sub(2).max(0).floor()))
+        let n = 1.5
+        if (hasMilestone("s", 3)) n = 1.6
+        cpc = cpc.mul(new Decimal(n).pow(player.s.clicks.add(1).log10().sub(2).max(0).floor()))
         if (hasUpgrade("g", 15)) cpc = cpc.mul(1.2)
         if (hasUpgrade("s", 34)) cpc = cpc.mul(1.2)
         if (hasUpgrade("s", 35)) cpc = cpc.mul(1.2)
@@ -119,6 +212,8 @@ addLayer("s", {
         if (hasUpgrade("st", 42)) cpc = cpc.mul(1.4)
         if (getBuyableAmount("st", 12).gte(5)) cpc = cpc.mul(1.4)
         if (hasUpgrade("st", 51)) cpc = cpc.mul(1.4)
+        if (hasMilestone("s", 1)) cpc = cpc.mul(new Decimal(Math.max(player.timePlayed,0)+1).log10().sub(3).max(1))
+        if (hasMilestone("s", 4)) cpc = cpc.mul((tmp.gameEnded * 1.5) + 1)
         player.s.cpc = cpc
     },
     multCalc() {
@@ -170,6 +265,29 @@ addLayer("s", {
             }},
             canClick() {return true},
             onHold() {return player[this.layer].clicks =  player[this.layer].clicks.add(player[this.layer].cpc)}
+        },
+        21: {
+            title(){
+                title = "Open the Presses Rune!"
+                return title
+            },
+            style() {return {
+                'width': '600px',
+                'height': '115px',
+            }},
+            canClick() {return true},
+            onHold() {
+                for (let i = 0; i < player.s.runes.bulk; i++) {
+                    if (player.s.clicks.gte(1500)) {
+                        player.s.clicks = player.s.clicks.sub(1500)
+                        let r = 1/Math.random()
+                        r = r * player.s.runes.luck.toNumber()
+                        var rid = player.s.runes.baseChance.findLastIndex(id => id <= r)
+                        player.s.runes.obtained[rid] += 1
+                        updateLevels()
+                    }
+                }
+            }
         },
     },
     passiveGeneration() {
@@ -355,6 +473,53 @@ addLayer("s", {
             unlocked() { return (hasMilestone("st",26) && hasUpgrade("s",43)) }, 
         },
     },
+    milestones: {
+        1: {
+            requirementDescription: "Presses Milestone 1 (1M Presses)",
+            effectDescription() {
+                let a = "Presses gets boosted based off Playtime. Currently: "
+                a += notationChooser(new Decimal(Math.max(player.timePlayed,0)+1).log10().sub(3).max(1)) + "x"
+                return a
+            },
+            done() { return player.s.clicks.gte(1e6) }
+        },
+        2: {
+            requirementDescription: "Presses Milestone 2 (7.5M Presses)",
+            effectDescription() {
+                let a = "Unlock the Presses Rune."
+                return a
+            },
+            done() { return player.s.clicks.gte(7.5e6) },
+            unlocked() {return hasMilestone("s",1)}
+        },
+        3: {
+            requirementDescription: "Presses Milestone 3 (60M Presses)",
+            effectDescription() {
+                let a = "Presses per OoM +50% >> +60%"
+                return a
+            },
+            done() { return player.s.clicks.gte(6e7) },
+            unlocked() {return hasMilestone("s",2)}
+        },
+        4: {
+            requirementDescription: "Presses Milestone 4 (500M Presses)",
+            effectDescription() {
+                let a = "Endgame Incentive: x2.5 Presses if you completed the game!"
+                return a
+            },
+            done() { return player.s.clicks.gte(5e8) },
+            unlocked() {return hasMilestone("s",3)}
+        },
+        5: {
+            requirementDescription: "Presses Milestone 5 (10B Presses)",
+            effectDescription() {
+                let a = "x3 Presses Rune Luck, +3 Presses Rune Bulk"
+                return a
+            },
+            done() { return player.s.clicks.gte(1e10) },
+            unlocked() {return hasMilestone("s",4)}
+        },
+    },
     buyables: {
         11: {
             title: "Buy Spark Increaser",
@@ -396,7 +561,7 @@ addLayer("s", {
                 return bas.pow(x)
             },
             tooltip() {
-                return "Cost Formula: 100T x 5^Amt (x" + bas + " Stars/buy)"
+                return "Cost Formula: 100T x 5^Amt (x" + bas + " Sparks/buy)"
             },
             style() {return {
                 'width': '250px',
@@ -492,7 +657,7 @@ addLayer("s", {
             tooltip() {
                 let cinc = new Decimal(1e5)
                 if (hasUpgrade("s", 41)) cinc = new Decimal(2.5e4)
-                return "Cost Formula: e155 x "+cinc+"^Amt (x" + bas + " Stars/buy)"
+                return "Cost Formula: e155 x "+cinc+"^Amt (x" + bas + " Galaxies/buy)"
             },
             style() {return {
                 'width': '250px',
@@ -519,7 +684,7 @@ addLayer("s", {
                 return player.s.points.gte(this.cost())
             },
             buy() {
-                if (player.s.points.sub(this.cost()).gte(1)) player.s.points = player.s.points.sub(this.cost())
+                if (!hasUpgrade("n", 11) && player.s.points.sub(this.cost()).gte(1)) player.s.points = player.s.points.sub(this.cost())
                 if (hasUpgrade("n", 14)) {
                     setBuyableAmount(this.layer, this.id, player.s.points.div("e25000").log(1e120).add(1).floor())
                 } else {
@@ -538,7 +703,7 @@ addLayer("s", {
                 return bas.pow(x)
             },
             tooltip() {
-                return "Cost Formula: e25K x e120^Amt (x" + bas + " Stars/buy)"
+                return "Cost Formula: e25K x e120^Amt (x" + bas + " Nebulae/buy)"
             },
             style() {return {
                 'width': '250px',
@@ -638,6 +803,12 @@ addLayer("s", {
     update(diff) {
         player.a.timeSinceLastReset = player.timePlayed - player.a.timestars
         player.a.csps = getResetGain("s").div(Math.max(player.a.timeSinceLastReset, 0.01))
+        let bulk = new Decimal(1)
+        if (hasMilestone("s",5)) bulk = bulk.add(3)
+        player.s.runes.bulk = bulk
+        let luck = new Decimal(1)
+        if (hasMilestone("s", 5)) luck = luck.mul(3)
+        player.s.runes.luck = luck
     },
     glowColor() {
         let layer = 's'

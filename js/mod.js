@@ -10,7 +10,7 @@ let modInfo = {
 	id: "RD82:SE",
 	author: "randim82",
 	pointsName: "Sparks",
-	modFiles: ['achievements.js', 'stars.js', 'tree.js', 'startier.js', 'galaxy.js', 'nebulae.js'],
+	modFiles: ['achievements.js', 'stars.js', 'tree.js', 'startier.js', 'galaxy.js', 'nebulae.js', 'functions.js'],
 
 	discordName: "Stellar Evo Discord",
 	discordLink: "https://discord.gg/RRK9Dwzf6P",

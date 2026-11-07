@@ -39,3 +39,17 @@ h1, h2, h3, b, input {
 	color: var(--points);
 	text-shadow: 0 0 1px var(--points);
 }
+
+table {
+  /* This merges cell borders together into clean, single lines */
+  border-collapse: collapse; 
+  width: 100%;
+}
+
+th, td {
+  /* This adds a 1-pixel solid grey line around every cell */
+  border: 1px solid #cccccc; 
+  
+  /* Optional: Adds space inside the cells so text doesn't touch the lines */
+  padding: 8px; 
+}

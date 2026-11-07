@@ -108,9 +108,9 @@ addLayer("st", {
                     "blank",
                     ["display-text", function() {
                         if ((hasUpgrade("st", 54) && player.st.research.gte(2.5e246) && getBuyableAmount("st", 11).gte(281)) || hasUpgrade("st", 55)) {
-                            return "<h3> Blind Notation: -x20 base Research Multi (UNAFFECTED BY Galaxy Up. 9's ^2 boost)</h3><br><br><h3> Birds Array Notation: x25 base Research Multi </h3>"
+                            return "<h3> Blind Notation: -x75 base Research Multi (UNAFFECTED BY Galaxy Up. 9's ^2 boost)</h3><br><br><h3> Birds Array Notation: x25 base Research Multi </h3>"
                         } else {
-                            return "<h3> Blind Notation: x10 base Research Multi </h3>"
+                            return "<h3> Blind Notation: x12 base Research Multi </h3>"
                         }
                     }],
                     "blank",
@@ -132,8 +132,8 @@ addLayer("st", {
                         txt =  "<h3> Mixed Scientific Notation: x1 Research Multi </h3><br><br><br>"
                         if (hasUpgrade("st", 33)) {
                             txt = txt + "<h2> Setting 2: Themes </h2><br><br>"
-                            txt = txt + "<h3> Intended Setting: Light Theme </h3><br><br>"
-                            txt = txt + "<h3> Interesting1 Theme: x32 Research Multi </h3><br><br>"
+                            txt = txt + "<h3> Intended Setting: Light Theme -> Sky Theme after Research Upgrade 24 </h3><br><br>"
+                            txt = txt + "<h3> Interesting1 Theme: x33 Research Multi </h3><br><br>"
                             txt = txt + "<h3> Light Theme: x30 Research Multi </h3><br><br>"
                             txt = txt + "<h3> Void Theme: x26 Research Multi </h3><br><br>"
                             if (hasUpgrade("st", 54)) {
@@ -151,10 +151,10 @@ addLayer("st", {
                             txt = txt + "<h2> Setting 3: Action Mode - Hints to the Secret action modes is in Nebula Up. 5 </h2><br><br>"
                             txt = txt + "<h3> Intended Setting: Earthquake Action Mode </h3><br><br>"
                             txt = txt + "<h3> Action Mode off: x1 Research Multi </h3><br><br>"
-                            txt = txt + "<h3> Action Mode on: x10 Research Multi </h3><br><br>"
-                            txt = txt + "<h3> Action Mode ultra: x15 Research Multi </h3><br><br>"
-                            txt = txt + "<h3> Action Mode earthquake [SECRET]: x22.5 Research Multi </h3><br><br>"
-                            txt = txt + "<h3> Action Mode stop. [DOUBLY-SECRET]: x33.75 Research Multi </h3><br><br>"
+                            txt = txt + "<h3> Action Mode on: x12 Research Multi </h3><br><br>"
+                            txt = txt + "<h3> Action Mode ultra: x18 Research Multi </h3><br><br>"
+                            txt = txt + "<h3> Action Mode earthquake [SECRET]: x24 Research Multi </h3><br><br>"
+                            txt = txt + "<h3> Action Mode stop. [DOUBLY-SECRET]: x30 Research Multi </h3><br><br>"
                         }
                         return txt
                     }],
@@ -458,14 +458,14 @@ addLayer("st", {
             },
             effect() {
                 let x = getBuyableAmount(this.layer, this.id).add(this.extra())
-                let bas = new Decimal(2)
+                bas = new Decimal(2)
                 if (getBuyableAmount("st", 11).gte(41)) {
                     bas = bas.add(0.15)
                 }
                 return bas.pow(x)
             },
             tooltip() {
-                return "Cost Formula: 2.5T x ("+base+"+"+sc+"Amt)^Amt"
+                return "Cost Formula: 2.5T x ("+base+"+"+sc+"Amt)^Amt<br>Effect: x"+bas+" Research per buy"
             },
             style() {
                 if (canBuyBuyable(this.layer, this.id)) {
@@ -767,7 +767,7 @@ addLayer("st", {
             effect() {
                 n = 1
                 if (player.st.research.gte(2.89e189) && hasUpgrade("st", 53)) n = 3
-                return new Decimal(player.timePlayed).log2().pow(n)
+                return new Decimal(player.timePlayed+1).log2().pow(n)
             },
             effectDisplay() {
                 return notationChooser(upgradeEffect(this.layer, this.id))+"x"
@@ -1024,16 +1024,16 @@ addLayer("st", {
             if (options.notation === 'infinity') notationMult = new Decimal(9)
             if (options.notation === 'scientific') notationMult = new Decimal(3)
             if (options.notation === 'scientific2') notationMult = new Decimal(5)
-            if (options.notation === 'blind') notationMult = new Decimal(10)
+            if (options.notation === 'blind') notationMult = new Decimal(12)
             if ((hasUpgrade("st", 54) && player.st.research.gte(2.5e246) && getBuyableAmount("st", 11).gte(281)) || hasUpgrade("st", 55)) {
-                if (options.notation === 'blind') notationMult = new Decimal(20)
+                if (options.notation === 'blind') notationMult = new Decimal(75)
                 if (options.notation == 'birds array') notationMult = new Decimal(25)
             }
             if (hasUpgrade("g", 24)) {
                 if (options.notation === 'scientific2') notationMult = new Decimal(9.5)
                 gain = gain.mul(notationMult)
             }
-            let themeMult = new Decimal(32)
+            let themeMult = new Decimal(33)
             if (options.theme === 'default') themeMult = new Decimal(3)
             if (options.theme === 'aqua') themeMult = new Decimal(7)
             if (options.theme === 'verdant') themeMult = new Decimal(11)
@@ -1059,10 +1059,10 @@ addLayer("st", {
                 gain = gain.mul(0.4)
             }
             let actionMult = new Decimal(1)
-            if (options.actionmode == "on") actionMult = new Decimal(10)
-            if (options.actionmode == "ultra") actionMult = new Decimal(15)
-            if (options.actionmode == "earthquake") actionMult = new Decimal(22.5)
-            if (options.actionmode == "stop.") actionMult = new Decimal(33.75)
+            if (options.actionmode == "on") actionMult = new Decimal(12)
+            if (options.actionmode == "ultra") actionMult = new Decimal(18)
+            if (options.actionmode == "earthquake") actionMult = new Decimal(24)
+            if (options.actionmode == "stop.") actionMult = new Decimal(30)
             if (hasUpgrade("st", 11)) gain = gain.mul(2.5)
             if (hasUpgrade("st", 42)) gain = gain.mul(2.5)
             if (hasUpgrade("st", 43)) gain = gain.mul(8)
