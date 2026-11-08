@@ -11,11 +11,15 @@ addLayer("s", {
         nebbyauto: false,
         runes: {
             name: ["Press", "Multi", "Nebby", "Basis", "Union", "Tracker", "Transform", "Revival", "Resurrection", "Centurion"],
-            baseChance: [1,15,110,670,5000,38100,900000,8.5e6,60e6,2.25e9],
+            baseChance: [1,15,110,670,5000,38100,900000,8.5e6,60e6,1.8e9],
             level: [0,0,0,0,0,0,0,0,0,0],
             nextLevelRunes: [1,1,1,1,1,1,1,1,1,1],
             color: ["ffffff", "c9c8c7", "c9a581", "57c6c9", "4f55ff", "00059c", "75000c", "1ff8ff", "ffefb7", "000000"],
             obtained: [0,0,0,0,0,0,0,0,0,0],
+            effect: [[1], [1,1,1], [1,1], [1,1,1], [1,1,1], [1,1,1], [1,1,1,1], [1,1,1], [1,1,1], [1,1]],
+            effectCurrency: [["Presses"], ["Presses", "Star Buyable 1 costs", "Star Buyable 2 costs"], ["Nebulae", "Presses"], ["Sparks", "Stars", "Presses Rune Luck"], ["Presses", "Galaxies", "Star Buyable 4 costs"], ["Research", "Presses Rune Bulk", "Presses"], ["Madness Challenge Currencies", "Research", "Presses", "Nebulae"], ["Presses Rune Bulk", "Universes", "Presses"], ["Presses Rune Luck", "Madness Challenge Currencies", "Presses"], ["Presses Rune Luck", "Presses"]],
+            effectMax: [[3], [4,50,50], [100,4], [1000,1000,4], [9,50,500], [2,100,12], [2.5,2.5,3.5,1000], [800,3.5,20], [5,1.85,2.75], [4,20]],
+            effectgainPL: [[0.05], [0.03,0.5,0.2], [0.05,0.02], [1,0.5,0.03], [0.1,0.5,10], [0.06,1,0.2], [0.04,0.11,0.4,2], [3,0.05,0.085],[0.3,0.1,0.15],[0.6,1]],
             bulk: new Decimal(1),
             luck: new Decimal(1)
         }
@@ -99,7 +103,7 @@ addLayer("s", {
             "Main Presses": {
                 content: [
                    ["display-text", function() {
-                        return "<h2> You have "+ notationChooser(player.s.clicks) +" Presses. </h2>"
+                        return `<h2> You have <span style="color: #ce8946;">${notationChooser(player.s.clicks)} Presses</span>. </h2>`
                     }], 
                     "blank",
                     ["display-text", function() {
@@ -119,7 +123,7 @@ addLayer("s", {
             "Runes": {
                 content: [
                    ["display-text", function() {
-                        return "<h2> You have "+ notationChooser(player.s.clicks) +" Presses. </h2>"
+                        return `<h2> You have <span style="color: #ce8946;">${notationChooser(player.s.clicks)} Presses</span>. </h2>`
                     }], 
                     "blank",
                     "blank",
@@ -177,9 +181,61 @@ addLayer("s", {
                             a = a + `<tr>
                                     <td><span style="color: #${player.s.runes.color[i]};">${player.s.runes.name[i]}</span></td>`
                             if (player.s.runes.obtained[i] > 0) {
-                                a = a + `<td>Level ${player.s.runes.level[i]} (${notationChooser(player.s.runes.obtained[i])}/${notationChooser(player.s.runes.nextLevelRunes[i])} runes to Level Up)</td>
-                                        <td>1/${notationChooser(new Decimal(player.s.runes.baseChance[i]).div(player.s.runes.luck).max(1))}</td>
-                                         </tr>`
+                                a = a + `<td>Level ${player.s.runes.level[i]} (${notationChooser(player.s.runes.obtained[i])}/${notationChooser(player.s.runes.nextLevelRunes[i])} runes to Level Up)</td>`
+                                for (let j = 0; j < player.s.runes.effect[i].length; j++) {
+                                    if (j == 0) {
+                                        a = a + `<td>`
+                                        if (i == 6) {
+                                            a = a + "[ONE-TIME] Unlock a new Presses Milestone. "
+                                        }
+                                        if (i == 7) {
+                                            a = a + "[ONE-TIME] Unlock a new Presses Milestone. "
+                                        }
+                                        if (i == 8) {
+                                            a = a + "[ONE-TIME] Unlock a new Presses Milestone. "
+                                        }
+                                        if (i == 9) {
+                                            a = a + "[ONE-TIME] Unlock TWO new Presses Milestones. Also unlock the passive ability 'Back to Default': Standard Notations, Themes, Screenshake boost Research by x1.25 the highest research multiplier!! "
+                                        }
+                                    }
+                                    var currencyColor = ""
+                                    if (player.s.runes.effectCurrency[i][j].toLowerCase().includes("star")) {
+                                        currencyColor = "#d3af37"
+                                    } else if (player.s.runes.effectCurrency[i][j].toLowerCase().includes("nebula")) {
+                                        currencyColor = "#FFC0CB"
+                                    } else if (player.s.runes.effectCurrency[i][j].toLowerCase().includes("galax")) {
+                                        currencyColor = "#6A5ACD"
+                                    } else if (player.s.runes.effectCurrency[i][j].toLowerCase().includes("presses")) {
+                                        currencyColor = "#ce8946"
+                                    } else if (player.s.runes.effectCurrency[i][j].toLowerCase().includes("madness")) {
+                                        currencyColor = "#b22222"
+                                    } else if (player.s.runes.effectCurrency[i][j].toLowerCase().includes("sparks")) {
+                                        currencyColor = "#f9e909"
+                                    } else if (player.s.runes.effectCurrency[i][j].toLowerCase().includes("research")) {
+                                        currencyColor = "#90D5FF"
+                                    }
+                                    if (player.s.runes.effectCurrency[i][j].toLowerCase().includes("luck")) {
+                                        currencyColor = "#04db00"
+                                    }
+                                    if (player.s.runes.effectCurrency[i][j].toLowerCase().includes("bulk")) {
+                                        currencyColor = "#392613"
+                                    }
+                                    let maxrune = ""
+                                    if (player.s.runes.effect[i][j] >= player.s.runes.effectMax[i][j]) {
+                                        maxrune = "(MAXED)"
+                                    }
+                                    if (player.s.runes.effectCurrency[i][j].includes("Buyable")) {
+                                        a = a + `/${player.s.runes.effect[i][j]} <span style="color: ${currencyColor};">${player.s.runes.effectCurrency[i][j]}</span> ${maxrune}`
+                                    } else {
+                                        a = a + `x${player.s.runes.effect[i][j]} <span style="color: ${currencyColor};">${player.s.runes.effectCurrency[i][j]}</span> ${maxrune}`
+                                    }
+                                    if (j == (player.s.runes.effect[i].length - 1)) {
+                                        a = a + `</td>`
+                                    } else {
+                                        a = a + `, `
+                                    }
+                                }
+                                a = a + `</tr>`
                             } else {
                                 a = a + `<td>You haven't obtained this rune yet!</td>
                                 <td>You haven't obtained this rune yet!</td>
@@ -226,7 +282,11 @@ addLayer("s", {
         if (ccalc.lt(1)) {
             player.s.cmult = new Decimal(1)
         } else {
-            player.s.cmult = ccalc
+            if (ccalc.gte(2.5)) {
+                player.s.cmult = ccalc.pow(0.9).max(2.5)
+            } else {
+                player.s.cmult = ccalc
+            }
         }
     },
     automate() {
@@ -725,7 +785,7 @@ addLayer("s", {
               if ((hasMilestone('st', 7)) && hasUpgrade(this.layer, i+v*10)) keptUpgrades.push(i+v*10)
             }
         }
-        let keep = ["clicks"];
+        let keep = ["clicks", "cmult", "cpc", "nebbyauto", "runes"];
     
         // Stage 4: Perform the actual data reset
         layerDataReset(this.layer, keep);

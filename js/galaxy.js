@@ -9,7 +9,7 @@ addLayer("g", {
     exponent() {
         return 0.16
     }, // Prestige currency exponent
-    color: "purple",
+    color: "#6A5ACD",
     requires: new Decimal(5e15), // Can be a function that takes requirement increases into account
     resource: "Galaxies", // Name of currency
     baseResource: "Stars", // Name of resource prestige is based on
