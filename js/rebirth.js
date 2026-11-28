@@ -29,8 +29,8 @@ addLayer("rebirth", {
     },
     upgrades: {
         11: {
-            title: "Welcome to rebirth. Here's a x6 point fragments for you.",
-            description: "x6 Point fragments..",
+            title: "Welcome to rebirth. Here's a x4 point fragments for you.",
+            description: "x4 Point fragments.. (oops, nerfed)",
             cost: new Decimal(1),
         },
         12: {

@@ -81,8 +81,8 @@ addLayer("rng", {
                 ["display-text",
                     function(){
                         let a = ""
-                        a = a + "You have " + notationChooser(player.rng.rngpts) + " RNG Points. You have to wait " + formatTime(player.rng.cd) + " to roll again. "
-                        a = a + "Your max RarityID is " + formatWhole(player.rng.maxidx)
+                        a = a + "You have " + notationChooserMinigame(player.rng.rngpts) + " RNG Points. You have to wait " + formatTime(player.rng.cd) + " to roll again. "
+                        a = a + "Your max RarityID is " + notationChooserMinigame(new Decimal(player.rng.maxidx))
                         return a
                     }
                 ],
@@ -125,11 +125,11 @@ addLayer("rng", {
             },
             display() {
                 if (player.rng.rngidx < 3750){
-                    return "You got a " + player.rng.rarityName + " rarity (ID: " + formatWhole(new Decimal(player.rng.rngidx)) + ", RNG: 1/" + notationChooser(new Decimal(player.rng.rng)) + ")"
+                    return "You got a " + player.rng.rarityName + " rarity (ID: " + notationChooserMinigame(new Decimal(player.rng.rngidx)) + ", RNG: 1/" + notationChooserMinigame(new Decimal(player.rng.rng)) + ")"
                 } else if (player.rng.rngidx < 1e6){
-                    return "You got a " + player.rng.rarityName + " " + formatWhole(new Decimal(Math.floor(player.rng.rngidx / 3750))) + " rarity (ID: " + formatWhole(new Decimal(player.rng.rngidx)) + ", RNG: 1/" + notationChooser(new Decimal(player.rng.rng)) + ")"
+                    return "You got a " + player.rng.rarityName + " " + notationChooserMinigame(new Decimal(Math.floor(player.rng.rngidx / 3750))) + " rarity (ID: " + notationChooserMinigame(new Decimal(player.rng.rngidx)) + ", RNG: 1/" + notationChooserMinigame(new Decimal(player.rng.rng)) + ")"
                 } else {
-                    return "You got a " + player.rng.rarityName + " " + notationChooser(new Decimal(Math.floor(player.rng.rngidx / 3750))) + " rarity (ID: " + notationChooser(new Decimal(player.rng.rngidx)) + ", RNG: 1/" + notationChooser(new Decimal(player.rng.rng)) + ")"
+                    return "You got a " + player.rng.rarityName + " " + notationChooserMinigame(new Decimal(Math.floor(player.rng.rngidx / 3750))) + " rarity (ID: " + notationChooserMinigame(new Decimal(player.rng.rngidx)) + ", RNG: 1/" + notationChooserMinigame(new Decimal(player.rng.rng)) + ")"
                 }
             },
             style() {return {
@@ -150,7 +150,7 @@ addLayer("rng", {
                 player.rng.autorollon = !player.rng.autorollon
             },
             display() {
-                return "You got ID: " + formatWhole(new Decimal(player.rng.rngidx)) + ", Auto roll cooldown: " + formatTime(player.rng.autorollcd)
+                return "You got ID: " + notationChooserMinigame(new Decimal(player.rng.rngidx)) + ", Auto roll cooldown: " + formatTime(player.rng.autorollcd)
             },
             style() {return {
                 'width': '150px',
@@ -459,7 +459,7 @@ addLayer("rng", {
                 }
             },
             display() {
-                return "Cost: " + notationChooser(tmp[this.layer].buyables[this.id].cost) + " RNG Points" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: Boost Luck gain by x" + notationChooser(buyableEffect(this.layer, this.id))
+                return "Cost: " + notationChooserMinigame(tmp[this.layer].buyables[this.id].cost) + " RNG Points" + "<br>Bought: " + notationChooserMinigame(getBuyableAmount(this.layer, this.id)) + "<br>Effect: Boost Luck gain by x" + notationChooserMinigame(buyableEffect(this.layer, this.id))
             },
             canAfford() {
                 if (getBuyableAmount(this.layer, this.id) >= 3000) return false
@@ -506,7 +506,7 @@ addLayer("rng", {
                 }
             },
             display() {
-                return "Cost: " + notationChooser(tmp[this.layer].buyables[this.id].cost) + " RNG Points" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: Boost Luck gain by x" + notationChooser(buyableEffect(this.layer, this.id))
+                return "Cost: " + notationChooserMinigame(tmp[this.layer].buyables[this.id].cost) + " RNG Points" + "<br>Bought: " + notationChooserMinigame(getBuyableAmount(this.layer, this.id)) + "<br>Effect: Boost Luck gain by x" + notationChooserMinigame(buyableEffect(this.layer, this.id))
             },
             canAfford() {
                 if (getBuyableAmount(this.layer, this.id) >= 2500) return false
@@ -552,7 +552,7 @@ addLayer("rng", {
                 }
             },
             display() {
-                return "Cost: " + notationChooser(tmp[this.layer].buyables[this.id].cost) + " RNG Points" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: Boost Luck gain by x" + notationChooser(buyableEffect(this.layer, this.id))
+                return "Cost: " + notationChooserMinigame(tmp[this.layer].buyables[this.id].cost) + " RNG Points" + "<br>Bought: " + notationChooserMinigame(getBuyableAmount(this.layer, this.id)) + "<br>Effect: Boost Luck gain by x" + notationChooserMinigame(buyableEffect(this.layer, this.id))
             },
             canAfford() {
                 if (getBuyableAmount(this.layer, this.id) >= 3000) return false
@@ -592,7 +592,7 @@ addLayer("rng", {
                 }
             },
             display() {
-                return "Cost: " + notationChooser(tmp[this.layer].buyables[this.id].cost) + " RNG Points" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: Boost Luck gain by x" + notationChooser(buyableEffect(this.layer, this.id))
+                return "Cost: " + notationChooserMinigame(tmp[this.layer].buyables[this.id].cost) + " RNG Points" + "<br>Bought: " + notationChooserMinigame(getBuyableAmount(this.layer, this.id)) + "<br>Effect: Boost Luck gain by x" + notationChooserMinigame(buyableEffect(this.layer, this.id))
             },
             canAfford() {
                 if (getBuyableAmount(this.layer, this.id) >= 2000) return false
@@ -627,7 +627,7 @@ addLayer("rng", {
                 return new Decimal("e25450").mul(Decimal.pow(4000000+(30000*x)+(200*x*x)+(10*x*x*x)+(x*x*x*x), x.pow(x.div(expo).add(1)))).floor()
             },
             display() {
-                return "Cost: " + notationChooser(tmp[this.layer].buyables[this.id].cost) + " RNG Points" + "<br>Bought: " + getBuyableAmount(this.layer, this.id) + "<br>Effect: ^" + notationChooser(buyableEffect(this.layer, this.id)) + " effect to all previous luck buyables"
+                return "Cost: " + notationChooserMinigame(tmp[this.layer].buyables[this.id].cost) + " RNG Points" + "<br>Bought: " + notationChooserMinigame(getBuyableAmount(this.layer, this.id)) + "<br>Effect: ^" + notationChooserMinigame(buyableEffect(this.layer, this.id)) + " effect to all previous luck buyables"
             },
             canAfford() {
                 if (getBuyableAmount(this.layer, this.id) >= 2000) return false
@@ -831,7 +831,7 @@ addLayer("rng", {
             }},
         },
         24: {
-            requirementDescription: "The 24th RNG Milestone (Requires Best RarityID: 128,642)",
+            requirementDescription: "The 24th RNG Milestone (Requires Best RarityID: 128,650)",
             effectDescription: "Luck Buyable 1 is WAY STRONGER! <br>Next Milestone requires Achievement 281: Get Era 4",
             done() { return (player.rng.maxidx >= 128642 && hasAchievement("a", 271)) },
             unlocked() {return (hasMilestone("rng",23) && hasAchievement("a", 271))},

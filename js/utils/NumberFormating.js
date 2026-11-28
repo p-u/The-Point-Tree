@@ -11,13 +11,14 @@ function exponentialFormat(num, precision, mantissa = true) {
    if (Number(mantissaText) === 1) mantissaText = "1"
    else mantissaText = mantissaText.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "")
    if (options.notation === 'mixed scientific' || options.notation === 'default') {
-       if (e.gte(1e4)) {
+       if (e.gte(1e6) && e.lt("1e303")) {
+           e = standardFormat(e, 7)
+       } else if (e.gte("1e303")) {
            let exponentMagnitude = e.log10().floor()
            let exponentMantissa = e.div(Decimal.pow(10, exponentMagnitude))
            let exponentMantissaText = exponentMantissa.toStringWithDecimalPlaces(7)
            exponentMantissaText = exponentMantissaText.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "")
-           const exponentSeparator = options.notation === 'scientific2' ? "x10^" : "e"
-           e = exponentMantissaText + exponentSeparator + exponentMagnitude.toStringWithDecimalPlaces(0)
+           e = exponentMantissaText + "e" + exponentMagnitude.toStringWithDecimalPlaces(0)
        } else {
            e = e.toStringWithDecimalPlaces(0)
        }
@@ -181,9 +182,8 @@ function fixValue(x, y = 0) {
 
 function formatBAN(decimal, precision) {
    decimal = new Decimal(decimal);
-   if (decimal.lt(1)) return regularFormat(decimal, precision);
-   if (decimal.eq(1)) return "{10, 0}";
-   const entry = value => format(value, precision).replace(/,/g, "");
+   if (decimal.lt(1e6)) return format(decimal, precision);
+   const entry = value => formatBAN(value, precision);
    if (decimal.layer === 0 || (decimal.layer === 1 && decimal.mag < 1e9)) {
        return `{10, ${entry(decimal.log10())}}`;
    }
@@ -233,6 +233,43 @@ function notationChooser(decimal, precision=3) {
 function notationChooserText(text) {
    if (typeof text !== "string") return text
 
+   const birdArrayNotation = []
+   const birdArrayToken = index => {
+       let label = ""
+       do {
+           label = String.fromCharCode(65 + (index % 26)) + label
+           index = Math.floor(index / 26) - 1
+       } while (index >= 0)
+       return `__BIRD_ARRAY_${label}__`
+   }
+   let protectedText = ""
+   for (let index = 0; index < text.length;) {
+       if (text.startsWith("{10,", index)) {
+           let depth = 0
+           let end = index
+           while (end < text.length) {
+               if (text.startsWith("{10,", end)) {
+                   depth++
+                   end += 4
+               } else if (text[end] === "}") {
+                   depth--
+                   end++
+                   if (depth === 0) break
+               } else {
+                   end++
+               }
+           }
+           if (depth === 0) {
+               birdArrayNotation.push(text.slice(index, end))
+               protectedText += birdArrayToken(birdArrayNotation.length - 1)
+               index = end
+               continue
+           }
+       }
+       protectedText += text[index]
+       index++
+   }
+
    const formatLiteral = literal => {
        try {
            let value = literal.replace(/[,\s]/g, "")
@@ -251,11 +288,17 @@ function notationChooserText(text) {
        }
    }
 
-   let formatted = text.replace(/(?<![A-WYZa-wyz0-9.])(?:e{1,2}[+-]?[\d,]+(?:\.\d+)?|\d[\d,]*(?:\.\d+)?)(?:e{1,2}[+-]?[\d,]+(?:\.\d+)?)*(?:\s*(?:QaVg|QiVg|SxVg|SpVg|OcVg|NoVg|Qad|Qid|Sxd|Spd|Ocd|Nod|Qd|Qn|Qa|Qi|Sx|Sp|Oc|No|De|Ud|Dd|Td|UVg|DVg|TVg|Vg|[KMBT]))?(?![A-Za-z0-9.])/gi, (literal, offset, whole) => {
+   let formatted = protectedText.replace(/(?<![A-WYZa-wyz0-9.])(?:e{1,2}[+-]?[\d,]+(?:\.\d+)?|\d[\d,]*(?:\.\d+)?)(?:e{1,2}[+-]?[\d,]+(?:\.\d+)?)*(?:\s*(?:QaVg|QiVg|SxVg|SpVg|OcVg|NoVg|Qad|Qid|Sxd|Spd|Ocd|Nod|Qd|Qn|Qa|Qi|Sx|Sp|Oc|No|De|Ud|Dd|Td|UVg|DVg|TVg|Vg|[KMBT]))?(?![A-Za-z0-9.])/gi, (literal, offset, whole) => {
        const before = whole.slice(Math.max(0, offset - 1), offset)
        const after = whole.slice(offset + literal.length, offset + literal.length + 1)
        const isValue = /[xe+\-^]/i.test(before) || /[xe]/i.test(after) || /Sacrifice\s*$/i.test(whole.slice(0, offset)) || /\s*(?:PF|BP|RP|PP|MP|SP|EP|EC|Cells?|Water|Energy|Era|Mega|Supreme|Rebirth|Prestige|Basic|Mastery|Luck|RNG|Void|Sac(?:rifices?)?|Points?|Watts?|Crystals?)\b/i.test(whole.slice(offset + literal.length))
        return isValue ? formatLiteral(literal) : literal
+   })
+
+   formatted = formatted.replace(/__BIRD_ARRAY_([A-Z]+)__/g, (placeholder, label) => {
+       let index = 0
+       for (const character of label) index = (index * 26) + character.charCodeAt(0) - 64
+       return birdArrayNotation[index - 1] || placeholder
    })
 
    return formatted
@@ -308,7 +351,7 @@ function format(decimal, precision = 3, small) {
    if (decimal.sign < 0) return "-" + format(decimal.neg(), precision, small)
    if (decimal.mag == Number.POSITIVE_INFINITY) return "Infinity"
    if (options.notation === 'mixed scientific' || options.notation === 'default') {
-       if (decimal.lte("e100") && decimal.gte(1e9)) return standardFormat(decimal, precision)
+       if (decimal.lt("1e303") && decimal.gte(1e9)) return standardFormat(decimal, precision)
    }
    if (decimal.gte("eeee1000")) {
        var slog = decimal.slog()

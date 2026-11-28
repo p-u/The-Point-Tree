@@ -1,3 +1,28 @@
+function updateMinigameMagnitude(amount, multiply = false) {
+    const number = player.sa.minigameNum
+    const magnitude = number.mag
+    if (!Number.isFinite(magnitude) || !Number.isFinite(amount) || magnitude < 0 || amount < 0) return false
+
+    const nextMagnitude = multiply ? magnitude * amount : magnitude + amount
+    if (Number.isFinite(nextMagnitude)) {
+        player.sa.minigameNum = Decimal.fromComponents(number.sign, number.layer, nextMagnitude)
+        return true
+    }
+
+    // Keep the component magnitude finite by carrying its overflow into another layer.
+    const logMagnitude = multiply
+        ? Math.log10(magnitude) + Math.log10(amount)
+        : Math.log10(Math.max(magnitude, amount)) + Math.log10(1 + Math.min(magnitude, amount) / Math.max(magnitude, amount))
+    player.sa.minigameNum = Decimal.fromComponents(number.sign, number.layer + 1, logMagnitude)
+    return true
+}
+
+function minigamePointsChangeText(amount) {
+    const value = new Decimal(amount).mul(player.sa.minigamePtsMult)
+    const sign = value.lt(0) ? "-" : value.gt(0) ? "+" : ""
+    return "MiP/click: " + sign + notationChooserMinigame(value.abs())
+}
+
 addLayer("sa", {
     startData() { return {
         unlocked: true,
@@ -30,6 +55,8 @@ addLayer("sa", {
         },
         "Minigame": {
             content: [
+                ["display-text", "For easier reading of the large numbers in this minigame, Scientific notation is recommended. Hold Multiplier means only when one holds the button (enter key not included); you get X times the effective click (boosts effect, button presses, minigame points etc)"],
+                "blank",
                 ["clickables", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]],
                 "blank",
                 "blank",
@@ -1967,7 +1994,7 @@ addLayer("sa", {
             canClick: true,
         },
         1009: {
-            title: "MINIGAME TRUE COMPLETION",
+            title: "MINIGAME TRUE COMPLETION [MiP set to 100,000]",
             onClick() {
                 if(!confirm("Your current minigame progress will be reset/advanced to ALL rows of Achievements being completed with all Minigame upgrades and 16 Minigame Milestones! Do this if you want to restore your minigame progress after save wipe")) return;
                 let tX = ['111', '112', '113', '114', '115', '116', '121', '122', '123', '124', '125', '126', '131', '132', '133', '134', '135', '136', '141', '142', '143', '144', '145', '146', '151', '152', '153', '154', '155', '156', '161', '162', '163', '164', '165', '166', '171', '172', '173', '174', '175', '176', '181', '182', '183', '184', '185', '186', '191', '192', '193', '194', '195', '196']
@@ -2193,7 +2220,7 @@ addLayer("sa", {
             canClick() {return false},
         },
         14: {
-            title: "Minigame Points is now 50,000, but Minigame Number's layer (amount of 'e') is decreased by 1...",
+            title: "Minigame Points becomes 50,000; Number layer decreases by 1",
             canClick() {return (!(hasUpgrade("sa", 45)))},
             onClick() {
                 player[this.layer].minigameNum.layer = player[this.layer].minigameNum.layer - 1
@@ -2202,7 +2229,7 @@ addLayer("sa", {
             unlocked() {return hasUpgrade("sa", 25)},
         },
         21: {
-            title: "+1",
+            title() { return "+1" + (hasAchievement("sa", 176) ? " [" + minigamePointsChangeText(1) + "]" : "") },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.add(1)
@@ -2216,15 +2243,15 @@ addLayer("sa", {
             }
         },
         22: {
-            title: "x2",
+            title: "x2 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.times(2)
                 player[this.layer].bp = player[this.layer].bp.add(1)
             },
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.times(2)
-                player[this.layer].bp = player[this.layer].bp.add(1)
+                player[this.layer].minigameNum = player[this.layer].minigameNum.times(4)
+                player[this.layer].bp = player[this.layer].bp.add(2)
             }
         },
         23: {
@@ -2237,7 +2264,7 @@ addLayer("sa", {
             },
         },
         24: {
-            title: "-0.01",
+            title() { return "-0.01" + (hasAchievement("sa", 176) ? " [" + minigamePointsChangeText(1) + "]" : "") },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.sub(0.01)
@@ -2252,7 +2279,7 @@ addLayer("sa", {
             }
         },
         31: {
-            title: "x69",
+            title: "x69 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.times(69)
@@ -2260,12 +2287,12 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 113)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.times(69)
-                player[this.layer].bp = player[this.layer].bp.add(1)
+                player[this.layer].minigameNum = player[this.layer].minigameNum.times(4761)
+                player[this.layer].bp = player[this.layer].bp.add(2)
             }
         },
         32: {
-            title: "x911",
+            title: "x911 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.times(911)
@@ -2273,12 +2300,12 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 116)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.times(911)
-                player[this.layer].bp = player[this.layer].bp.add(1)
+                player[this.layer].minigameNum = player[this.layer].minigameNum.times(911 ** 2)
+                player[this.layer].bp = player[this.layer].bp.add(2)
             }
         },
         33: {
-            title: "/3",
+            title() { return "/3 [Holding Boost: x2" + (hasAchievement("sa", 176) ? "; " + minigamePointsChangeText(2) : "") + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.div(3)
@@ -2288,10 +2315,10 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 116)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.div(3)
-                player[this.layer].pdx = player[this.layer].pdx.add(1)
-                player[this.layer].bp = player[this.layer].bp.add(1)
-                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(2).mul(player.sa.minigamePtsMult)) }
+                player[this.layer].minigameNum = player[this.layer].minigameNum.div(9)
+                player[this.layer].pdx = player[this.layer].pdx.add(2)
+                player[this.layer].bp = player[this.layer].bp.add(2)
+                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(4).mul(player.sa.minigamePtsMult)) }
             }
         },
         34: {
@@ -2310,7 +2337,7 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 162)},
         },
         41: {
-            title: "x10^10",
+            title: "x10^10 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.times("1e10")
@@ -2318,12 +2345,12 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 124)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.times("1e10")
-                player[this.layer].bp = player[this.layer].bp.add(1)
+                player[this.layer].minigameNum = player[this.layer].minigameNum.times("1e20")
+                player[this.layer].bp = player[this.layer].bp.add(2)
             }
         },
         42: {
-            title: "x3",
+            title: "x3 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.times(3)
@@ -2331,12 +2358,12 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 126)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.times(3)
-                player[this.layer].bp = player[this.layer].bp.add(1)
+                player[this.layer].minigameNum = player[this.layer].minigameNum.times(9)
+                player[this.layer].bp = player[this.layer].bp.add(2)
             }
         },
         43: {
-            title: "/2",
+            title() { return "/2 [Holding Boost: x2" + (hasAchievement("sa", 176) ? "; " + minigamePointsChangeText(2) : "") + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.div(2)
@@ -2346,14 +2373,14 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 126)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.div(2)
-                player[this.layer].pdx = player[this.layer].pdx.add(3)
-                player[this.layer].bp = player[this.layer].bp.add(1)
-                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(2).mul(player.sa.minigamePtsMult)) }
+                player[this.layer].minigameNum = player[this.layer].minigameNum.div(4)
+                player[this.layer].pdx = player[this.layer].pdx.add(6)
+                player[this.layer].bp = player[this.layer].bp.add(2)
+                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(4).mul(player.sa.minigamePtsMult)) }
             }
         },
         44: {
-            title: "x5",
+            title: "x5 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.times(5)
@@ -2361,12 +2388,12 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 162)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.times(5)
-                player[this.layer].bp = player[this.layer].bp.add(1)
+                player[this.layer].minigameNum = player[this.layer].minigameNum.times(25)
+                player[this.layer].bp = player[this.layer].bp.add(2)
             }
         },
         51: {
-            title: "x10",
+            title: "x10 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.times(10)
@@ -2374,12 +2401,12 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 133)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.times(10)
-                player[this.layer].bp = player[this.layer].bp.add(1)
+                player[this.layer].minigameNum = player[this.layer].minigameNum.times(100)
+                player[this.layer].bp = player[this.layer].bp.add(2)
             }
         },
         52: {
-            title: "^1.01 [All ^ buttons require a positive number to work]",
+            title: "^1.01 [Holding Boost: x3]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2390,13 +2417,13 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 135)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(1.01)
-                    player[this.layer].bp = player[this.layer].bp.add(1)
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(1.01 ** 3)
+                    player[this.layer].bp = player[this.layer].bp.add(3)
                 }
             }
         },
         53: {
-            title: "^0.99",
+            title() { return "^0.99 [Holding Boost: x2" + (hasUpgrade("sa", 25) ? "; " + minigamePointsChangeText(30) : "") + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2408,14 +2435,14 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 135)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(0.99)
-                    player[this.layer].bp = player[this.layer].bp.add(1)
-                    if (hasUpgrade("sa", 25)) player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(30).mul(player.sa.minigamePtsMult))
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(0.99 ** 2)
+                    player[this.layer].bp = player[this.layer].bp.add(2)
+                    if (hasUpgrade("sa", 25)) player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(60).mul(player.sa.minigamePtsMult))
                 }
             }
         },
         54: {
-            title: "x7",
+            title: "x7 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.times(7)
@@ -2423,12 +2450,12 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 164)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.times(7)
-                player[this.layer].bp = player[this.layer].bp.add(1)
+                player[this.layer].minigameNum = player[this.layer].minigameNum.times(7 ** 2)
+                player[this.layer].bp = player[this.layer].bp.add(2)
             }
         },
         61: {
-            title: "^1.1",
+            title() { return "^1.1 [Holding Boost: x3" + (hasUpgrade("sa", 42) ? "; " + minigamePointsChangeText(1000) : "") + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2441,14 +2468,14 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 143)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(1.1)
-                    player[this.layer].bp = player[this.layer].bp.add(1)
-                    if (hasUpgrade("sa", 42)) player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(1000).mul(player.sa.minigamePtsMult))
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(1.1 ** 3)
+                    player[this.layer].bp = player[this.layer].bp.add(3)
+                    if (hasUpgrade("sa", 42)) player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(3000).mul(player.sa.minigamePtsMult))
                 }
             }
         },
         62: {
-            title: "^2",
+            title: "^2 [Holding Boost: x3]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2459,13 +2486,13 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 146)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(2)
-                    player[this.layer].bp = player[this.layer].bp.add(1)
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(2 ** 3)
+                    player[this.layer].bp = player[this.layer].bp.add(3)
                 }
             }
         },
         63: {
-            title: "/7",
+            title() { return "/7 [Holding Boost: x2" + (hasAchievement("sa", 176) ? "; " + minigamePointsChangeText(2) : "") + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.div(7)
@@ -2475,14 +2502,17 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 146)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.div(7)
-                player[this.layer].pdx = player[this.layer].pdx.add(1)
-                player[this.layer].bp = player[this.layer].bp.add(1)
-                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(2).mul(player.sa.minigamePtsMult)) }
+                player[this.layer].minigameNum = player[this.layer].minigameNum.div(7 ** 2)
+                player[this.layer].pdx = player[this.layer].pdx.add(2)
+                player[this.layer].bp = player[this.layer].bp.add(2)
+                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(4).mul(player.sa.minigamePtsMult)) }
             }
         },
         64: {
-            title: "^1e5,000",
+            title() {
+                let mipChange = hasUpgrade("sa", 23) ? 5 : hasUpgrade("sa", 15) ? 3 : 0
+                return "^1e5,000 [Holding Boost: x3" + (mipChange ? "; " + minigamePointsChangeText(mipChange) : "") + "]"
+            },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2498,18 +2528,18 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 165)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal("e5000").pow(player.sa.bp.div(67676).add(1)))
-                    player[this.layer].bp = player[this.layer].bp.add(1)
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal("e5000").pow(player.sa.bp.div(67676).add(1)).pow(3))
+                    player[this.layer].bp = player[this.layer].bp.add(3)
                     if (hasUpgrade("sa", 23)) {
-                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(5).mul(player.sa.minigamePtsMult))
+                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(15).mul(player.sa.minigamePtsMult))
                     } else if (hasUpgrade("sa", 15)) {
-                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(3).mul(player.sa.minigamePtsMult))
+                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(9).mul(player.sa.minigamePtsMult))
                     }
                 }
             }
         },
         71: {
-            title: "/10",
+            title() { return "/10 [Holding Boost: x2" + (hasAchievement("sa", 176) ? "; " + minigamePointsChangeText(2) : "") + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.div(10)
@@ -2519,14 +2549,14 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 151)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.div(10)
-                player[this.layer].pdx = player[this.layer].pdx.add(10)
-                player[this.layer].bp = player[this.layer].bp.add(1)
-                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(2).mul(player.sa.minigamePtsMult)) }
+                player[this.layer].minigameNum = player[this.layer].minigameNum.div(10 ** 2)
+                player[this.layer].pdx = player[this.layer].pdx.add(20)
+                player[this.layer].bp = player[this.layer].bp.add(2)
+                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(4).mul(player.sa.minigamePtsMult)) }
             }
         },
         72: {
-            title: "^10",
+            title: "^10 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2537,13 +2567,13 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 154)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(10)
-                    player[this.layer].bp = player[this.layer].bp.add(1)
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(10 ** 2)
+                    player[this.layer].bp = player[this.layer].bp.add(2)
                 }
             }
         },
         73: {
-            title: "^1e10",
+            title() { return "^1e10 [Holding Boost: x2" + (hasUpgrade("sa", 15) ? "; " + minigamePointsChangeText(1) : "") + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2555,14 +2585,14 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 155)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(1e10)
-                    player[this.layer].bp = player[this.layer].bp.add(1)
-                    if (hasUpgrade("sa", 15)) player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(1).mul(player.sa.minigamePtsMult))
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal(1e10).pow(2))
+                    player[this.layer].bp = player[this.layer].bp.add(2)
+                    if (hasUpgrade("sa", 15)) player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(2).mul(player.sa.minigamePtsMult))
                 }
             }
         },
         74: {
-            title: "^1e250 (Boosted by Button Presses!)",
+            title() { return "^1e250 (Boosted by Button Presses!) [Holding Boost: x3" + (hasUpgrade("sa", 15) ? "; " + minigamePointsChangeText(3) : "") + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2574,14 +2604,14 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 156)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal(1e250).pow(player.sa.bp.div(50000).add(1)))
-                    player[this.layer].bp = player[this.layer].bp.add(1)
-                    if (hasUpgrade("sa", 15)) player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(3).mul(player.sa.minigamePtsMult))
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal(1e250).pow(player.sa.bp.div(50000).add(1)).pow(3))
+                    player[this.layer].bp = player[this.layer].bp.add(3)
+                    if (hasUpgrade("sa", 15)) player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(9).mul(player.sa.minigamePtsMult))
                 }
             }
         },
         81: {
-            title: "x13",
+            title: "x13 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.times(13)
@@ -2589,12 +2619,12 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 172)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.times(13)
-                player[this.layer].bp = player[this.layer].bp.add(1)
+                player[this.layer].minigameNum = player[this.layer].minigameNum.times(13 ** 2)
+                player[this.layer].bp = player[this.layer].bp.add(2)
             }
         },
         82: {
-            title: "/99",
+            title() { return "/99 [Holding Boost: x2" + (hasAchievement("sa", 176) ? "; " + minigamePointsChangeText(2) : "") + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 player[this.layer].minigameNum = player[this.layer].minigameNum.div(99)
@@ -2603,13 +2633,13 @@ addLayer("sa", {
             },
             unlocked() {return hasAchievement("sa", 174)},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.div(99)
-                player[this.layer].bp = player[this.layer].bp.add(1)
-                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(2).mul(player.sa.minigamePtsMult)) }
+                player[this.layer].minigameNum = player[this.layer].minigameNum.div(99 ** 2)
+                player[this.layer].bp = player[this.layer].bp.add(2)
+                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(4).mul(player.sa.minigamePtsMult)) }
             }
         },
         83: {
-            title: "^3",
+            title: "^3 [Holding Boost: x2]",
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2620,13 +2650,13 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 174)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(3)
-                    player[this.layer].bp = player[this.layer].bp.add(1)
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(3 ** 2)
+                    player[this.layer].bp = player[this.layer].bp.add(2)
                 }
             }
         },
         84: {
-            title: "^0.5",
+            title() { return "^0.5 [Holding Boost: x2" + (hasUpgrade("sa", 35) ? "; " + minigamePointsChangeText(100) : "") + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2638,14 +2668,17 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 172)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(0.5)
-                    player[this.layer].bp = player[this.layer].bp.add(1)
-                    if (hasUpgrade("sa", 35)) player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(100).mul(player.sa.minigamePtsMult))
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(0.5 ** 2)
+                    player[this.layer].bp = player[this.layer].bp.add(2)
+                    if (hasUpgrade("sa", 35)) player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(200).mul(player.sa.minigamePtsMult))
                 }
             }
         },
         91: {
-            title: "^1e50,000",
+            title() {
+                let mipChange = hasUpgrade("sa", 23) ? 3 : hasUpgrade("sa", 15) ? 1 : 0
+                return "^1e50,000 [Holding multiplier: x3; " + minigamePointsChangeText(mipChange) + "]"
+            },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2664,21 +2697,24 @@ addLayer("sa", {
             unlocked() {return hasAchievement("sa", 176)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    let multiplier = hasUpgrade(this.layer, 11) ? 1.5 : 1
+                    let multiplier = hasUpgrade(this.layer, 11) ? 4.5 : 3
                     if (hasUpgrade("sa", 12)) multiplier = multiplier * ((Math.log(player.timePlayed,3)/7)+1)
                     if (hasUpgrade("sa", 13)) multiplier = multiplier * Math.max(player.sa.minigameNum.add(1).slog(), 1)
                     player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal(10).pow(new Decimal(50000).mul(multiplier)))
                     player[this.layer].bp = player[this.layer].bp.add(1)
                     if (hasUpgrade("sa", 23)) {
-                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(3).mul(player.sa.minigamePtsMult))
+                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(9).mul(player.sa.minigamePtsMult))
                     } else if (hasUpgrade("sa", 15)) {
-                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(1).mul(player.sa.minigamePtsMult))
+                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(3).mul(player.sa.minigamePtsMult))
                     }
                 }
             }
         },
         92: {
-            title: "^1e500,000",
+            title() {
+                let mipChange = hasUpgrade("sa", 23) ? 1 : hasUpgrade("sa", 15) ? -1 : 0
+                return "^1e500,000 [Holding multiplier: x2.5; " + minigamePointsChangeText(mipChange) + "]"
+            },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2696,18 +2732,18 @@ addLayer("sa", {
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
                     let multiplier = ((Math.log2(player.timePlayed)/13)+1)
-                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal(10).pow(new Decimal(500000).mul(multiplier)))
-                    player[this.layer].bp = player[this.layer].bp.add(1)
+                    player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal(10).pow(new Decimal(1250000).mul(multiplier)))
+                    player[this.layer].bp = player[this.layer].bp.add(2.5)
                     if (hasUpgrade("sa", 23)) {
-                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(1).mul(player.sa.minigamePtsMult))
+                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(2.5).mul(player.sa.minigamePtsMult))
                     } else if (hasUpgrade("sa", 15)) {
-                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(1).mul(player.sa.minigamePtsMult))
+                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(2.5).mul(player.sa.minigamePtsMult))
                     }
                 }
             }
         },
         93: {
-            title: "^1e1,500,000",
+            title() { return "^1e1,500,000 [Holding multiplier: x3.5; " + minigamePointsChangeText(-0.25) + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2724,19 +2760,19 @@ addLayer("sa", {
             unlocked() {return hasUpgrade("sa", 21)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    if (player[this.layer].minigamePoints.sub(new Decimal(0.25).mul(player.sa.minigamePtsMult)).gt(0)) {
-                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(0.25).mul(player.sa.minigamePtsMult))
-                        let multiplier = ((Math.log(player.timePlayed)/10)+1)
+                    if (player[this.layer].minigamePoints.sub(new Decimal(0.875).mul(player.sa.minigamePtsMult)).gt(0)) {
+                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(0.875).mul(player.sa.minigamePtsMult))
+                        let multiplier = ((Math.log(player.timePlayed)/10)+1)*3.5
                         multiplier = multiplier * Math.max((Math.log10(player.sa.minigamePoints)-4.5)*3, 1)
                         if (hasUpgrade("sa", 22)) multiplier = multiplier * Math.max(player.points.add(1).slog(), 2)
                         player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal(10).pow(new Decimal(1500000).mul(multiplier)))
-                        player[this.layer].bp = player[this.layer].bp.add(1)
+                        player[this.layer].bp = player[this.layer].bp.add(3.5)
                     }
                 }
             }
         },
         94: {
-            title: "^1e10e6",
+            title() { return "^1e10e6 [Holding multiplier: x3; " + minigamePointsChangeText(-0.5) + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2754,20 +2790,20 @@ addLayer("sa", {
             unlocked() {return hasUpgrade("sa", 24)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    if (player[this.layer].minigamePoints.sub(new Decimal(0.5).mul(player.sa.minigamePtsMult)).gt(0)) {
-                        let multiplier = ((Math.log10(player.timePlayed)/10)+1)
+                    if (player[this.layer].minigamePoints.sub(new Decimal(1.5).mul(player.sa.minigamePtsMult)).gt(0)) {
+                        let multiplier = ((Math.log10(player.timePlayed)/10)+1)*3
                         multiplier = multiplier * Math.max((Math.log10(player.sa.minigamePoints)-3.5)*0.5, 0.5)
                         multiplier = multiplier * Math.max(player.points.add(1).slog(), 2)
                         multiplier = multiplier * Math.max(player.sa.minigameNum.add(1).slog(), 1)
                         player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal(10).pow(new Decimal(10e6).mul(multiplier)))
-                        player[this.layer].bp = player[this.layer].bp.add(1)
-                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(0.5).mul(player.sa.minigamePtsMult))
+                        player[this.layer].bp = player[this.layer].bp.add(3)
+                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(1.5).mul(player.sa.minigamePtsMult))
                     }
                 }
             }
         },
         101: {
-            title: "^e10e9",
+            title() { return "^e1e10 [Hold multiplier: x3; " + minigamePointsChangeText(-15) + "]" },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2783,18 +2819,43 @@ addLayer("sa", {
             unlocked() {return hasUpgrade("sa", 31)},
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
-                    if (player[this.layer].minigamePoints.sub(new Decimal(15).mul(player.sa.minigamePtsMult)).gt(0)) {
-                        let multiplier = Math.max(player.points.add(1).slog(), 2)
-                        multiplier = multiplier * Math.max(player.sa.minigameNum.add(1).slog()-1, 1)
+                    if (player[this.layer].minigamePoints.sub(new Decimal(45).mul(player.sa.minigamePtsMult)).gt(0)) {
+                        let multiplier = Math.max(player.points.add(1).slog(), 2)*3
+                        multiplier = multiplier * Math.max(player.sa.minigameNum.add(1).slog()-0.75, 1)
                         player[this.layer].minigameNum = player[this.layer].minigameNum.pow(new Decimal(10).pow(new Decimal(1e10).mul(multiplier)))
-                        player[this.layer].bp = player[this.layer].bp.add(1)
-                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(15).mul(player.sa.minigamePtsMult))
+                        player[this.layer].bp = player[this.layer].bp.add(3)
+                        player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(45).mul(player.sa.minigamePtsMult))
                     }
                 }
             }
         },
         102: {
-            title: "Mag += 0.00005",
+            title() {
+                let mult = 1
+                let cost = 25
+                let holdmult = hasUpgrade("sa", 34) ? 4 : 2.5
+                if (hasUpgrade("sa", 34)) {
+                    cost = 10
+                    mult *= 4
+                    mult *= (Math.max(player.sa.minigameNum.add(1).slog() - 1, 1) / 6) + 1
+                }
+                if (hasUpgrade("sa", 33)) {
+                    mult *= 3
+                    mult *= (Math.max(player.points.add(1).slog(), 2) / 20) + 1
+                    mult *= (Math.log(player.timePlayed) / 25) + 1
+                }
+                if (hasUpgrade("sa", 35)) {
+                    cost = 4
+                    mult *= 5
+                    mult *= Math.max((Math.log10(player.sa.minigamePoints) - 3.5) * 0.26, 0.5)
+                }
+                if (hasUpgrade("sa", 41)) {
+                    cost = 1
+                    mult *= 8
+                }
+                let mipChange = minigamePointsChangeText(-cost * mult)
+                return "Mag += 0.00005 [Holding multiplier: x" + holdmult + " for Mag increase; +1 Button Press; " + mipChange + "]"
+            },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2819,8 +2880,7 @@ addLayer("sa", {
                         cost = 1
                         mult = mult * 8
                     }
-                    if (player[this.layer].minigamePoints.sub(new Decimal(cost).mul(mult).mul(player.sa.minigamePtsMult)).gt(0)) {
-                        player[this.layer].minigameNum.mag = player[this.layer].minigameNum.mag + (0.00005 * mult)
+                    if (player[this.layer].minigamePoints.sub(new Decimal(cost).mul(mult).mul(player.sa.minigamePtsMult)).gt(0) && updateMinigameMagnitude(0.00005 * mult)) {
                         player[this.layer].bp = player[this.layer].bp.add(1)
                         player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(cost).mul(mult).mul(player.sa.minigamePtsMult))
                     }
@@ -2831,12 +2891,12 @@ addLayer("sa", {
                 if (player[this.layer].minigameNum.gte(0)) {
                     let mult = 1
                     let cost = 25
-                    let holdmult = 1
+                    let holdmult = 2.5
                     if (hasUpgrade("sa", 34)) {
                         cost = 10
                         mult = mult * 4
                         mult = mult * (Math.max(player.sa.minigameNum.add(1).slog()-1, 1)/6)+1
-                        holdmult = 2
+                        holdmult = 4
                     }
                     if (hasUpgrade("sa", 33)) {
                         mult = mult * 3
@@ -2852,16 +2912,22 @@ addLayer("sa", {
                         cost = 1
                         mult = mult * 8
                     }
-                    if (player[this.layer].minigamePoints.sub(new Decimal(cost).mul(mult).mul(player.sa.minigamePtsMult)).gt(0)) {
-                        player[this.layer].minigameNum.mag = player[this.layer].minigameNum.mag + (0.00005 * mult)
-                        player[this.layer].bp = player[this.layer].bp.add(1)
+                    if (player[this.layer].minigamePoints.sub(new Decimal(cost).mul(mult).mul(player.sa.minigamePtsMult)).gt(0) && updateMinigameMagnitude(0.00005 * mult * holdmult)) {
+                        player[this.layer].bp = player[this.layer].bp.add(holdmult)
                         player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(cost).mul(mult).mul(player.sa.minigamePtsMult))
                     }
                 }
             }
         },
         103: {
-            title: "Mag *= 1.0001",
+            title() {
+                let holdmult = hasMilestone("sa", 6) ? 7 : 3
+                let clickCost = hasUpgrade("sa", 45) ? 0 : hasUpgrade("sa", 44) ? 250 : hasUpgrade("sa", 43) ? 1000 : 5000
+                let holdCost = hasUpgrade("sa", 45) ? 0 : hasUpgrade("sa", 44) ? 250 : hasUpgrade("sa", 43) ? 1500 : 5000
+                let layerIncrease = hasMilestone("sa", 9) ? 2 : hasMilestone("sa", 8) ? 1 : 0
+                let mipText = minigamePointsChangeText(-clickCost) + (holdCost !== clickCost ? "; hold " + minigamePointsChangeText(-holdCost).replace("MiP/click", "MiP/hold") : "")
+                return "Mag *= 1.0001 [Holding multiplier: x" + holdmult + "; points factor uses slog(points)/10 (click: /6); +1 Button Press; " + mipText + (layerIncrease ? "; +" + layerIncrease + " layers" : "") + "]"
+            },
             canClick() {return (!(hasMilestone("sa", 17)))},
             onClick() {
                 if (player[this.layer].minigameNum.gte(0)) {
@@ -2893,8 +2959,7 @@ addLayer("sa", {
                     if (hasMilestone("sa", 7)) mult = mult * 4
                     if (hasMilestone("sa", 8)) mult = mult * 5
                     if (hasMilestone("sa", 9)) mult = mult * 10
-                    if (player[this.layer].minigamePoints.sub(new Decimal(cost).mul(player.sa.minigamePtsMult)).gt(0)) {
-                        player[this.layer].minigameNum.mag = player[this.layer].minigameNum.mag * (1 + (0.0001 * mult))
+                    if (player[this.layer].minigamePoints.sub(new Decimal(cost).mul(player.sa.minigamePtsMult)).gt(0) && updateMinigameMagnitude(1 + (0.0001 * mult), true)) {
                         player[this.layer].bp = player[this.layer].bp.add(1)
                         player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(cost).mul(player.sa.minigamePtsMult))
                     }
@@ -2905,7 +2970,7 @@ addLayer("sa", {
                 if (player[this.layer].minigameNum.gte(0)) {
                     let mult = 1
                     let einc = 0
-                    let holdmult = 1
+                    let holdmult = 3
                     mult = mult * (Math.max(player.sa.minigameNum.add(1).slog()-1, 1)/9)+1
                     mult = mult * (Math.max(player.points.add(1).slog(), 2)/10)+1
                     let cost = 5000
@@ -2921,7 +2986,7 @@ addLayer("sa", {
                         cost = 0
                         mult = mult * 7
                     }
-                    if (hasMilestone("sa", 6)) holdmult = 5
+                    if (hasMilestone("sa", 6)) holdmult = 7
                     if (hasMilestone("sa", 1)) mult = mult * 1.2
                     if (hasMilestone("sa", 2)) mult = mult * Math.log10(player.timePlayed)/10*1.2+1
                     if (hasMilestone("sa", 4)) mult = mult * Math.log10(player.sa.minigamePoints)/20+1
@@ -2936,17 +3001,25 @@ addLayer("sa", {
                     if (hasMilestone("sa", 9)) mult = mult * 10
                     if (hasMilestone("sa", 8)) einc = 1
                     if (hasMilestone("sa", 9)) einc = 2
-                    if (player[this.layer].minigamePoints.sub(new Decimal(cost).mul(player.sa.minigamePtsMult)).gt(0)) {
-                        player[this.layer].minigameNum.mag = player[this.layer].minigameNum.mag * (1 + (0.0001 * mult * holdmult))
+                    if (player[this.layer].minigamePoints.sub(new Decimal(cost).mul(player.sa.minigamePtsMult)).gt(0) && updateMinigameMagnitude(1 + (0.0001 * mult * holdmult), true)) {
                         player[this.layer].minigameNum.layer = player[this.layer].minigameNum.layer + einc
-                        player[this.layer].bp = player[this.layer].bp.add(1)
+                        player[this.layer].bp = player[this.layer].bp.add(holdmult)
                         player[this.layer].minigamePoints = player[this.layer].minigamePoints.sub(new Decimal(cost).mul(player.sa.minigamePtsMult))
                     }
                 }
             }
         },
         104: {
-            title: "Layer *= 1 + (1/200K) [Cannot click if layer is 1e308]",
+            title() {
+                let holdmult = 3
+                if (hasMilestone("sa", 11)) holdmult = 5
+                if (hasMilestone("sa", 12)) holdmult = 7
+                if (hasMilestone("sa", 13)) holdmult = 8
+                if (hasMilestone("sa", 14)) holdmult = 10
+                if (hasMilestone("sa", 15)) holdmult = 12
+                if (hasMilestone("sa", 16)) holdmult = 18
+                return "Layer *= 1 + (1/200K) [Holding multiplier: x" + holdmult + "; MiP/click: 0; cannot click if layer is 1e308]"
+            },
             canClick() {
                 if (player.sa.minigameNum.layer > 1e308) {
                     return false
@@ -2974,25 +3047,25 @@ addLayer("sa", {
             onHold() {
                 if (player[this.layer].minigameNum.gte(0)) {
                     let mult = 1
-                    let holdmult = 1.8
+                    let holdmult = 3
                     if (hasMilestone("sa", 11)) {
                         mult = mult * (Math.max(player.points.add(1).slog(), 2)/50)+1
-                        mult = mult * (Math.max(player.sa.minigamePoints.add(1).slog(), 1)/13)+1
+                        mult = mult * (Math.max(player.sa.minigamePoints.add(1).slog(), 1)/15)+1
                         mult = mult * 1.8
-                        holdmult = 2
+                        holdmult = 5
                     }
                     if (hasMilestone("sa", 12)) mult = mult * 1.5
-                    if (hasMilestone("sa", 12)) holdmult = 2.5
-                    if (hasMilestone("sa", 13)) mult = mult * 2
-                    if (hasMilestone("sa", 13)) holdmult = 3
-                    if (hasMilestone("sa", 14)) holdmult = 5
+                    if (hasMilestone("sa", 12)) holdmult = 7
+                    if (hasMilestone("sa", 13)) mult = mult * 1.6
+                    if (hasMilestone("sa", 13)) holdmult = 8
+                    if (hasMilestone("sa", 14)) holdmult = 10
                     if (hasMilestone("sa", 14)) mult = mult * 1.75
                     if (hasMilestone("sa", 15)) mult = mult * 1.2
-                    if (hasMilestone("sa", 15)) holdmult = 6
+                    if (hasMilestone("sa", 15)) holdmult = 12
                     if (hasMilestone("sa", 16)) mult = mult * 6
-                    if (hasMilestone("sa", 16)) holdmult = 10
+                    if (hasMilestone("sa", 16)) holdmult = 20
                     player[this.layer].minigameNum.layer = player[this.layer].minigameNum.layer * (1 + (0.000005 * mult * holdmult))
-                    player[this.layer].bp = player[this.layer].bp.add(1)
+                    player[this.layer].bp = player[this.layer].bp.add(holdmult)
                 }
             }
         },
@@ -3045,6 +3118,20 @@ addLayer("sa", {
                     if (player.sa.baseNum.gte("e4000")) predis = "Beyond Ascended"
                     if (player.sa.baseNum.gte("e5000")) predis = "Greater Beyond Ascended"
                     if (player.sa.baseNum.gte("e7000")) predis = "True"
+                    if (player.sa.baseNum.gte("e9000")) predis = "True Insane"
+                    if (player.sa.baseNum.gte("e10000")) predis = "Greater True Insane"
+                    if (player.sa.baseNum.gte("e12000")) predis = "Greater True Insane Beyond"
+                    if (player.sa.baseNum.gte("e14000")) predis = "Greater True Godlike Beyond"
+                    if (player.sa.baseNum.gte("e16000")) predis = "True Transcended"
+                    if (player.sa.baseNum.gte("e18000")) predis = "True Ascended"
+                    if (player.sa.baseNum.gte("e20000")) predis = "Beyond True Ascended"
+                    if (player.sa.baseNum.gte("e23000")) predis = "Greater Beyond True Ascended"
+                    if (player.sa.baseNum.gte("e26000")) predis = "True Transcended-Ascended"
+                    if (player.sa.baseNum.gte("e30000")) predis = "Beyond True Transcended-Ascended"
+                    if (player.sa.baseNum.gte("e35000")) predis = "Godlike True Transcended-Ascended"
+                    if (player.sa.baseNum.gte("e40000")) predis = "Beyond Godlike True Transcended-Ascended"
+                    if (player.sa.baseNum.gte("e44000")) predis = "Greater Beyond Godlike True Transcended-Ascended"
+                    if (player.sa.baseNum.gte("e50000")) predis = "Absolution"
                 }
                 return predis + dis
             },
@@ -3055,17 +3142,15 @@ addLayer("sa", {
             canClick() {return false},
         },
         251: {
-            title: "F amount * 1.002",
+            title: "F amount * 1.002 [Hold Multiplier: x5]",
             canClick() {return true},
             onClick() {
                 player.sa.baseNum = player.sa.baseNum.mul(1.002)
             },
             unlocked() {return player.sa.superMinigameUnlocked},
             onHold() {
-                player[this.layer].minigameNum = player[this.layer].minigameNum.div(2)
-                player[this.layer].pdx = player[this.layer].pdx.add(3)
-                player[this.layer].bp = player[this.layer].bp.add(1)
-                if (hasAchievement("sa", 176)) { player[this.layer].minigamePoints = player[this.layer].minigamePoints.add(new Decimal(2).mul(player.sa.minigamePtsMult)) }
+                player.sa.baseNum = player.sa.baseNum.mul(new Decimal(1.002).pow(5))
+                player[this.layer].bp = player[this.layer].bp.add(5)
             }
         },
         301: {
@@ -3203,7 +3288,7 @@ addLayer("sa", {
         },
         34: {
             title: "MiUp 14: EVEN HIGHER!!",
-            description: "x14 Minigame Points, The button's cost is decreased to 10 per press, but the cost is also multiplied by 4 together with the effect. Number affects it. Buff passive generation to ^ee29/0.2s and +25/0.2s respectively. When you hold the button, it gives x2 multiplier (doesn't increase MiP cost)",
+            description: "x14 Minigame Points, The button's cost is decreased to 10 per press, but the cost is also multiplied by 4 together with the effect. Number affects it. Buff passive generation to ^ee29/0.2s and +25/0.2s respectively. When you hold the button, it gives x4 multiplier (doesn't increase MiP cost)",
             cost: new Decimal("eee30"),
             currencyDisplayName: "Number",
             currencyInternalName: "minigameNum",
@@ -3298,7 +3383,7 @@ addLayer("sa", {
         },
         6: {
             requirementDescription: "Minigame Milestone 6: e(47,000) 10 Number",
-            effectDescription: "Make the *= button be based on Playtime again (same effect) and make it 2 times stronger. Minigame Points gets boosted by 100x. Every 10 seconds, increase the amount of e by 1. When you hold the button, it is 5 times stronger.",
+            effectDescription: "Make the *= button be based on Playtime again (same effect) and make it 2 times stronger. Minigame Points gets boosted by 100x. Every 10 seconds, increase the amount of e by 1. When you hold the button, it is 7 times stronger (from 3).",
             done() { return player.sa.minigameNum.layer > 46999.9 },
             unlocked() { return (hasMilestone("sa", 5) && hasMilestone("era", 1))},
         },
@@ -3322,43 +3407,43 @@ addLayer("sa", {
         },
         10: {
             requirementDescription: "Minigame Milestone 10: e(2,800,000) 10 Number",
-            effectDescription: "Unlock a new button. Passive generation is now 100 times stronger. (Reward: x1.05 EC) Hold Mult is 1.8. Also, total multiplier on RNG Points is now 2.5x.",
+            effectDescription: "Unlock a new button. Passive generation is now 100 times stronger. (Reward: x1.05 EC) Hold Mult is 3. Also, total multiplier on RNG Points is now 2.5x.",
             done() { return player.sa.minigameNum.layer > 2799999.9 },
             unlocked() { return (hasMilestone("sa", 9) && hasMilestone("era", 2))},
         },
         11: {
             requirementDescription: "Minigame Milestone 11: F5e7, or e(50M) Number",
-            effectDescription: "Passive generation is now 300 times stronger. Layer *= button is now 1.8 times stronger, and based on PF and Minigame Points. Hold mult is increased to 2. Also, total multiplier on RNG Points is now 3x.",
+            effectDescription: "Passive generation is now 300 times stronger. Layer *= button is now 1.8 times stronger, and based on PF and Minigame Points. Hold mult is increased to 5. Also, total multiplier on RNG Points is now 3x.",
             done() { return player.sa.minigameNum.layer >= 49999999.99 },
             unlocked() { return (hasMilestone("sa", 10) && hasMilestone("era", 2))},
         },
         12: {
             requirementDescription: "Minigame Milestone 12: F1e12, or e(1e12) Number",
-            effectDescription: "The layer *= button is now 1.5 times stronger. Every 0.05 seconds, passively generates the Layer *= button (click, not hold part) [doesn't work if layer>e308], with 1/20 of the effect. Hold mult is increased to 2.5. Also, total multiplier on RNG Points is now 3.5x.",
+            effectDescription: "The layer *= button is now 1.5 times stronger. Every 0.05 seconds, passively generates the Layer *= button (click, not hold part) [doesn't work if layer>e308], with 1/20 of the effect. Hold mult is increased to 7. Also, total multiplier on RNG Points is now 3.5x.",
             done() { return player.sa.minigameNum.layer >= 999999999999.99 },
             unlocked() { return (hasMilestone("sa", 11) && hasMilestone("era", 2))},
         },
         13: {
             requirementDescription: "Minigame Milestone 13: F1e20, or e(1e20) Number [NEXT 4 MILESTONES, REQUIRES ERA 3]",
-            effectDescription: "The layer *= button is now 2 times stronger. Passive button has 4x the effect. Hold mult is increased to 3. Also, total multiplier on RNG Points is now 4x.",
+            effectDescription: "The layer *= button is now 2 times stronger. Passive button has 4x the effect. Hold mult is increased to 8. Also, total multiplier on RNG Points is now 4x.",
             done() { return player.sa.minigameNum.layer >= 99999999999999999999.99 },
             unlocked() { return (hasMilestone("sa", 12) && hasMilestone("era", 2))},
         },
         14: {
             requirementDescription: "Minigame Milestone 14: F1e40, or e(1e40) Number",
-            effectDescription: "Passive button has 1.25x the effect. The layer *= button is now 1.75 times stronger. Hold mult is increased to 5. Also, total multiplier on RNG Points is now 5x. RNG Minigame Luck (Milestone 19) is also multiplied by 1.1.",
+            effectDescription: "Passive button has 1.25x the effect. The layer *= button is now 1.75 times stronger. Hold mult is increased to 10. Also, total multiplier on RNG Points is now 5x. RNG Minigame Luck (Milestone 19) is also multiplied by 1.1.",
             done() { return player.sa.minigameNum.layer >= 9999999999999999999999999999999999999999.99 },
             unlocked() { return (hasMilestone("sa", 13) && hasMilestone("era", 3))},
         },
         15: {
             requirementDescription: "Minigame Milestone 15: F1e75, or e(1e75) Number",
-            effectDescription: "The layer *= button is now 40% stronger. Hold mult is increased to 6! Also, total multiplier on RNG Points is now 6x RNG Minigame Luck (Milestone 19) is also multiplied by 1.3.",
+            effectDescription: "The layer *= button is now 40% stronger. Hold mult is increased to 12! Also, total multiplier on RNG Points is now 6x RNG Minigame Luck (Milestone 19) is also multiplied by 1.3.",
             done() { return player.sa.minigameNum.layer >= 999999999999999999999999999999999999999999999999999999999999999999999999.99 },
             unlocked() { return (hasMilestone("sa", 14) && hasMilestone("era", 3))},
         },
         16: {
             requirementDescription: "Minigame Milestone 16: Fe150, or e(1e150) Number",
-            effectDescription: "THE LAST PUSH. The Layer *= button is now SIX TIMES STRONGER. HOLD MULT IS NOW 10. Also, total multiplier on RNG Points is now 10x. RNG Minigame Luck (Milestone 19) is also multiplied by 1.6.",
+            effectDescription: "THE LAST PUSH. The Layer *= button is now SIX TIMES STRONGER. HOLD MULT IS NOW 20. Also, total multiplier on RNG Points is now 10x. RNG Minigame Luck (Milestone 19) is also multiplied by 1.6.",
             done() { return player.sa.minigameNum.layer >= 1e150 },
             unlocked() { return (hasMilestone("sa", 15) && hasMilestone("era", 3))},
         },
