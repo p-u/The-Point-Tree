@@ -103,6 +103,7 @@ addLayer("n", {
     },
     gainMult() { // Energy
         let gain = new Decimal(1)
+        gain = gain.mul(runeEffect("Nebulae"))
 	    if (hasMilestone("st", 17)) gain = gain.times(17)
         gain = gain.times(player.s.cmult)
 	    if (hasUpgrade("st", 35)) gain = gain.times("e2500")

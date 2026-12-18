@@ -209,6 +209,7 @@ addLayer("g", {
 	    if (hasUpgrade("g", 23)) gain = gain.times("e1000")
 	    if (hasMilestone("st", 27)) gain = gain.times("e2700")
         gain = gain.times(player.s.cmult)
+        gain = gain.mul(runeEffect("Galaxies"))
         let b = 1.5
         if (player.points.gte("e27850")) b = b + 0.5
         if (hasMilestone("st", 19)) gain = gain.times(new Decimal(b).pow(player.st.points))

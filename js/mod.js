@@ -132,6 +132,7 @@ function getPointGen() {
 		if (player.points.gte(1e303)) gain = gain.mul(9)
 	}
     gain = gain.times(player.s.cmult)
+	gain = gain.mul(runeEffect("Sparks"))
 	if (hasUpgrade("g", 22)) gain = gain.times("1e1000")
 	if (hasMilestone("st", 27)) gain = gain.times("e2700")
 	if (hasMilestone("st", 10)) gain = gain.times(1000)

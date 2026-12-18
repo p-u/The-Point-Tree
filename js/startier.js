@@ -1019,6 +1019,7 @@ addLayer("st", {
             let ext = new Decimal(1)
             if (hasUpgrade("st", 41)) ext = player.g.points.add(1).slog()
             let gain = (bas.slog().mul(player.st.points).mul(ext)).pow(exp)
+            let backToDefault = player.s.runes.obtained[9] > 0
             let notationMult = new Decimal(1)
             if (options.notation === 'standard') notationMult = new Decimal(7)
             if (options.notation === 'infinity') notationMult = new Decimal(9)
@@ -1029,8 +1030,15 @@ addLayer("st", {
                 if (options.notation === 'blind') notationMult = new Decimal(75)
                 if (options.notation == 'birds array') notationMult = new Decimal(25)
             }
+            if (backToDefault) {
+                let bestNotationMult = new Decimal(12)
+                if ((hasUpgrade("st", 54) && player.st.research.gte(2.5e246) && getBuyableAmount("st", 11).gte(281)) || hasUpgrade("st", 55)) {
+                    bestNotationMult = new Decimal(25)
+                }
+                notationMult = bestNotationMult.mul(1.2)
+            }
             if (hasUpgrade("g", 24)) {
-                if (options.notation === 'scientific2') notationMult = new Decimal(9.5)
+                if (!backToDefault && options.notation === 'scientific2') notationMult = new Decimal(9.5)
                 gain = gain.mul(notationMult)
             }
             let themeMult = new Decimal(33)
@@ -1046,6 +1054,9 @@ addLayer("st", {
             if (options.theme === 'void') themeMult = new Decimal(26)
             if (options.theme === 'new') themeMult = new Decimal(18)
             if (options.theme === 'light') themeMult = new Decimal(30)
+            if (backToDefault) {
+                themeMult = new Decimal(hasUpgrade("st", 54) ? 150 : 33).mul(1.2)
+            }
             if (player.s.nebbyauto && !hasUpgrade("st",45)) gain = gain.mul(0.5)
             if (player.s.nebbyauto && hasUpgrade("st",45)) gain = gain.mul(0.975)
             if (player.st.automater) {
@@ -1063,6 +1074,7 @@ addLayer("st", {
             if (options.actionmode == "ultra") actionMult = new Decimal(18)
             if (options.actionmode == "earthquake") actionMult = new Decimal(24)
             if (options.actionmode == "stop.") actionMult = new Decimal(30)
+            if (backToDefault) actionMult = new Decimal(30).mul(1.2)
             if (hasUpgrade("st", 11)) gain = gain.mul(2.5)
             if (hasUpgrade("st", 42)) gain = gain.mul(2.5)
             if (hasUpgrade("st", 43)) gain = gain.mul(8)
@@ -1091,7 +1103,7 @@ addLayer("st", {
             if (hasUpgrade("st", 34)) gain = gain.mul(upgradeEffect("st", 34))
             if (hasUpgrade("st", 52)) gain = gain.mul(upgradeEffect("st", 52))
             if ((hasUpgrade("st", 54) && player.st.research.gte(2.5e246) && getBuyableAmount("st", 11).gte(281)) || hasUpgrade("st", 55)) {
-                if (options.notation !== 'blind') {
+                if (backToDefault || options.notation !== 'blind') {
                     gain = gain.mul(notationMult)
                     if (player.st.research.lt(0)) player.st.research = new Decimal(1000)
                 }
@@ -1108,6 +1120,8 @@ addLayer("st", {
             // exponent
             if (getBuyableAmount("st", 12).gte(33) && gain.gte(1)) gain = gain.pow(1.02)
             if (((hasUpgrade("st", 54) && player.st.research.gte(2.5e246) && getBuyableAmount("st", 11).gte(281)) || hasUpgrade("st", 55)) && options.notation === 'blind') gain = gain.mul(-1)
+            gain = gain.mul(runeEffect("Research"))
+            if (hasMilestone("s", 12)) gain = gain.mul(player.s.clicks.pow(0.022))
             player.st.resps = gain
             player.st.research = player.st.research.add(gain.mul(diff))
         }

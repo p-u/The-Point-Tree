@@ -1,3 +1,19 @@
+const RUNE_CONFIG = {
+    name: ["Press", "Multi", "Nebby", "Basis", "Union", "Tracker", "Transform", "Revival", "Resurrection", "Centurion"],
+    baseChance: [1,15,110,670,5000,48100,1.45e6,22e6,155e6,4.8e9],
+    color: ["ffffff", "c9c8c7", "c9a581", "57c6c9", "4f55ff", "00059c", "75000c", "1ff8ff", "ffefb7", "000000"],
+    effectCurrency: [["Presses"], ["Presses", "Star Buyable 1 costs", "Star Buyable 2 costs"], ["Nebulae", "Presses"], ["Sparks", "Stars", "Presses Rune Luck"], ["Presses", "Galaxies", "Star Buyable 4 costs"], ["Research", "Presses Rune Bulk", "Presses"], ["Madness Challenge Currencies", "Research", "Presses", "Nebulae"], ["Presses Rune Bulk", "Universes", "Presses"], ["Presses Rune Luck", "Madness Challenge Currencies", "Presses"], ["Presses Rune Luck", "Presses"]],
+    effectMax: [[3], [4,1e100,1e100], [100,4], [1000,1000,4], [9,50,"1e500"], [2,100,12], [2.5,2.5,3.5,1000], [800,3.5,20], [5,1.85,2.75], [4,20]],
+    effectgainPL: [[0.05], [0.03,1.2,1.2], [0.05,0.02], [1,0.5,0.03], [0.1,0.5,1e10], [0.06,1,0.2], [0.04,0.11,0.4,2], [3,0.05,0.085],[0.3,0.1,0.15],[0.6,1]],
+}
+
+function copyRuneConfig() {
+    return Object.fromEntries(Object.entries(RUNE_CONFIG).map(([key, value]) => [
+        key,
+        Array.isArray(value) ? value.map(item => Array.isArray(item) ? [...item] : item) : value,
+    ]))
+}
+
 addLayer("s", {
     name: "Stars", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "S", // This appears on the layer's node. Default is the id with the first letter capitalized
@@ -9,17 +25,13 @@ addLayer("s", {
         cmult: new Decimal(1),
         cpc: new Decimal(1),
         nebbyauto: false,
+        pressesMilestonesVersion: 0,
         runes: {
-            name: ["Press", "Multi", "Nebby", "Basis", "Union", "Tracker", "Transform", "Revival", "Resurrection", "Centurion"],
-            baseChance: [1,15,110,670,5000,38100,900000,8.5e6,60e6,1.8e9],
-            level: [0,0,0,0,0,0,0,0,0,0],
-            nextLevelRunes: [1,1,1,1,1,1,1,1,1,1],
-            color: ["ffffff", "c9c8c7", "c9a581", "57c6c9", "4f55ff", "00059c", "75000c", "1ff8ff", "ffefb7", "000000"],
-            obtained: [0,0,0,0,0,0,0,0,0,0],
-            effect: [[1], [1,1,1], [1,1], [1,1,1], [1,1,1], [1,1,1], [1,1,1,1], [1,1,1], [1,1,1], [1,1]],
-            effectCurrency: [["Presses"], ["Presses", "Star Buyable 1 costs", "Star Buyable 2 costs"], ["Nebulae", "Presses"], ["Sparks", "Stars", "Presses Rune Luck"], ["Presses", "Galaxies", "Star Buyable 4 costs"], ["Research", "Presses Rune Bulk", "Presses"], ["Madness Challenge Currencies", "Research", "Presses", "Nebulae"], ["Presses Rune Bulk", "Universes", "Presses"], ["Presses Rune Luck", "Madness Challenge Currencies", "Presses"], ["Presses Rune Luck", "Presses"]],
-            effectMax: [[3], [4,50,50], [100,4], [1000,1000,4], [9,50,500], [2,100,12], [2.5,2.5,3.5,1000], [800,3.5,20], [5,1.85,2.75], [4,20]],
-            effectgainPL: [[0.05], [0.03,0.5,0.2], [0.05,0.02], [1,0.5,0.03], [0.1,0.5,10], [0.06,1,0.2], [0.04,0.11,0.4,2], [3,0.05,0.085],[0.3,0.1,0.15],[0.6,1]],
+            ...copyRuneConfig(),
+            level: RUNE_CONFIG.name.map(() => 0),
+            nextLevelRunes: RUNE_CONFIG.name.map(() => 1),
+            obtained: RUNE_CONFIG.name.map(() => 0),
+            effect: RUNE_CONFIG.effectCurrency.map(row => row.map(currency => currency.includes("Bulk") ? 0 : 1)),
             bulk: new Decimal(1),
             luck: new Decimal(1)
         }
@@ -162,7 +174,7 @@ addLayer("s", {
                         return "<h2> Rune Stats </h2>"
                     }], 
                    ["display-text", function() {
-                        return `<h3> Rune Luck: ${player.s.runes.luck}x [This makes it easier for you to get rarer runes]<br>Rune Bulk:  ${player.s.runes.bulk} [You can open more runes at once, but it will also cost more!] </h2>`
+                        return `<h3> Rune Luck: ${notationChooser(player.s.runes.luck)}x [This makes it easier for you to get rarer runes]<br>Rune Bulk:  ${player.s.runes.bulk} [You can open more runes at once, but it will also cost more!] </h2>`
                     }], 
                     "blank",
                     "blank",
@@ -186,16 +198,16 @@ addLayer("s", {
                                     if (j == 0) {
                                         a = a + `<td>`
                                         if (i == 6) {
-                                            a = a + "[ONE-TIME] Unlock a new Presses Milestone. "
+                                            a = a + "[ONE-TIME] Unlock Presses Milestone 1X. "
                                         }
                                         if (i == 7) {
-                                            a = a + "[ONE-TIME] Unlock a new Presses Milestone. "
+                                            a = a + "[ONE-TIME] Unlock Presses Milestone 2X. "
                                         }
                                         if (i == 8) {
-                                            a = a + "[ONE-TIME] Unlock a new Presses Milestone. "
+                                            a = a + "[ONE-TIME] Unlock Presses Milestone 3X. "
                                         }
                                         if (i == 9) {
-                                            a = a + "[ONE-TIME] Unlock TWO new Presses Milestones. Also unlock the passive ability 'Back to Default': Standard Notations, Themes, Screenshake boost Research by x1.25 the highest research multiplier!! "
+                                            a = a + "[ONE-TIME] Unlock Presses Milestones 4X and 5X. Also unlock 'Back to Default': every notation, theme, and Action Mode uses 1.2× its category's highest available Research multiplier. Blind still drains Research once its drain unlocks. "
                                         }
                                     }
                                     var currencyColor = ""
@@ -221,14 +233,17 @@ addLayer("s", {
                                         currencyColor = "#392613"
                                     }
                                     let maxrune = ""
-                                    if (player.s.runes.effect[i][j] >= player.s.runes.effectMax[i][j]) {
+                                    if (new Decimal(player.s.runes.effect[i][j]).gte(player.s.runes.effectMax[i][j])) {
                                         maxrune = "(MAXED)"
                                     }
+                                    prefix = "x"
                                     if (player.s.runes.effectCurrency[i][j].includes("Buyable")) {
-                                        a = a + `/${player.s.runes.effect[i][j]} <span style="color: ${currencyColor};">${player.s.runes.effectCurrency[i][j]}</span> ${maxrune}`
-                                    } else {
-                                        a = a + `x${player.s.runes.effect[i][j]} <span style="color: ${currencyColor};">${player.s.runes.effectCurrency[i][j]}</span> ${maxrune}`
+                                        prefix = "/"
                                     }
+                                    if (player.s.runes.effectCurrency[i][j].includes("Bulk")) {
+                                        prefix = "+"
+                                    }
+                                    a = a + `${prefix}${notationChooser(player.s.runes.effect[i][j])} <span style="color: ${currencyColor};">${player.s.runes.effectCurrency[i][j]}</span> ${maxrune}`
                                     if (j == (player.s.runes.effect[i].length - 1)) {
                                         a = a + `</td>`
                                     } else {
@@ -268,8 +283,10 @@ addLayer("s", {
         if (hasUpgrade("st", 42)) cpc = cpc.mul(1.4)
         if (getBuyableAmount("st", 12).gte(5)) cpc = cpc.mul(1.4)
         if (hasUpgrade("st", 51)) cpc = cpc.mul(1.4)
+        cpc = cpc.mul(runeEffect("Presses"))
         if (hasMilestone("s", 1)) cpc = cpc.mul(new Decimal(Math.max(player.timePlayed,0)+1).log10().sub(3).max(1))
         if (hasMilestone("s", 4)) cpc = cpc.mul((tmp.gameEnded * 1.5) + 1)
+        if (hasMilestone("s", 11)) cpc = cpc.mul(player.s.clicks.max(1).pow(0.07))
         player.s.cpc = cpc
     },
     multCalc() {
@@ -340,11 +357,18 @@ addLayer("s", {
                 for (let i = 0; i < player.s.runes.bulk; i++) {
                     if (player.s.clicks.gte(1500)) {
                         player.s.clicks = player.s.clicks.sub(1500)
-                        let r = 1/Math.random()
-                        r = r * player.s.runes.luck.toNumber()
-                        var rid = player.s.runes.baseChance.findLastIndex(id => id <= r)
-                        player.s.runes.obtained[rid] += 1
-                        updateLevels()
+                        let gainedRune = false
+                        for (let rid = 0; rid < player.s.runes.baseChance.length; rid++) {
+                            let chance = Math.min(1, player.s.runes.luck.toNumber() / player.s.runes.baseChance[rid])
+                            if (Math.random() < chance) {
+                                player.s.runes.obtained[rid] += 1
+                                gainedRune = true
+                            }
+                        }
+                        if (gainedRune) {
+                            updateLevels()
+                            updateEffects()
+                        }
                     }
                 }
             }
@@ -535,57 +559,90 @@ addLayer("s", {
     },
     milestones: {
         1: {
-            requirementDescription: "Presses Milestone 1 (1M Presses)",
+            requirementDescription: "Presses Milestone 1 (400K Presses)",
             effectDescription() {
                 let a = "Presses gets boosted based off Playtime. Currently: "
                 a += notationChooser(new Decimal(Math.max(player.timePlayed,0)+1).log10().sub(3).max(1)) + "x"
                 return a
             },
-            done() { return player.s.clicks.gte(1e6) }
+            done() { return player.s.clicks.gte(4e5) }
         },
         2: {
-            requirementDescription: "Presses Milestone 2 (7.5M Presses)",
+            requirementDescription: "Presses Milestone 2 (5M Presses)",
             effectDescription() {
                 let a = "Unlock the Presses Rune."
                 return a
             },
-            done() { return player.s.clicks.gte(7.5e6) },
+            done() { return player.s.clicks.gte(5e6) },
             unlocked() {return hasMilestone("s",1)}
         },
         3: {
-            requirementDescription: "Presses Milestone 3 (60M Presses)",
+            requirementDescription: "Presses Milestone 3 (50M Presses)",
             effectDescription() {
                 let a = "Presses per OoM +50% >> +60%"
                 return a
             },
-            done() { return player.s.clicks.gte(6e7) },
+            done() { return player.s.clicks.gte(5e7) },
             unlocked() {return hasMilestone("s",2)}
         },
         4: {
-            requirementDescription: "Presses Milestone 4 (500M Presses)",
+            requirementDescription: "Presses Milestone 4 (350M Presses)",
             effectDescription() {
                 let a = "Endgame Incentive: x2.5 Presses if you completed the game!"
                 return a
             },
-            done() { return player.s.clicks.gte(5e8) },
+            done() { return player.s.clicks.gte(3.5e8) },
             unlocked() {return hasMilestone("s",3)}
         },
         5: {
-            requirementDescription: "Presses Milestone 5 (10B Presses)",
+            requirementDescription: "Presses Milestone 5 (7.5B Presses)",
             effectDescription() {
                 let a = "x3 Presses Rune Luck, +3 Presses Rune Bulk"
                 return a
             },
-            done() { return player.s.clicks.gte(1e10) },
+            done() { return player.s.clicks.gte(7.5e9) },
             unlocked() {return hasMilestone("s",4)}
         },
+        6: {
+            requirementDescription: "Presses Milestone 6 (250B Presses)",
+            effectDescription() {
+                return "x2.2 Presses Rune Bulk, floored afterwards. x1.5 Global Rune Luck."
+            },
+            done() { return player.s.clicks.gte(250e9) },
+            unlocked() { return hasMilestone("s",5) }
+        },
+        11: {
+            requirementDescription: "Presses Milestone 1X (Transform, 1.25B Presses)",
+            effectDescription() {
+                return "Multiply Presses based on Presses. Currently: x" + notationChooser(player.s.clicks.max(1).pow(0.07))
+            },
+            done() { return player.s.runes.obtained[6] > 0 && player.s.clicks.gte(1.25e9) },
+            unlocked() { return player.s.runes.obtained[6] > 0 }
+        },
+        12: {
+            requirementDescription: "Presses Milestone 2X (Revival, 25B Presses)",
+            effectDescription() {
+                return "Multiply Research based on Presses. Currently: x" + notationChooser(player.s.clicks.pow(0.022))
+            },
+            done() { return player.s.runes.obtained[7] > 0 && player.s.clicks.gte(25e9) },
+            unlocked() { return player.s.runes.obtained[7] > 0 }
+        },
+        13: {
+            requirementDescription: "Presses Milestone 3X (Resurrection, 100B Presses)",
+            effectDescription() { return "+10 base Presses Rune Bulk" },
+            done() { return player.s.runes.obtained[8] > 0 && player.s.clicks.gte(100e9) },
+            unlocked() { return player.s.runes.obtained[8] > 0 }
+        },
+        // Reserved for future Presses milestones 4X and 5X.
+        14: { requirementDescription: "Presses Milestone 4X", effectDescription() { return "Coming in a future update." }, done() { return false }, unlocked() { return player.s.runes.obtained[9] > 0 } },
+        15: { requirementDescription: "Presses Milestone 5X", effectDescription() { return "Coming in a future update." }, done() { return false }, unlocked() { return player.s.runes.obtained[9] > 0 } },
     },
     buyables: {
         11: {
             title: "Buy Spark Increaser",
             unlocked() { return (hasMilestone('st', 5)) },
             cost(x) {
-                return new Decimal(100e12).mul(Decimal.pow(5, x)).floor()
+                return new Decimal(100e12).mul(Decimal.pow(5, x)).div(runeEffect("Star Buyable 1 costs")).floor()
             },
             display() {
                 let dis = "Cost: " + notationChooser(tmp[this.layer].buyables[this.id].cost) + " Stars. <br>"
@@ -603,7 +660,7 @@ addLayer("s", {
             buy() {
                 if (!hasUpgrade("n", 11) && player.s.points.sub(this.cost()).gte(1)) player.s.points = player.s.points.sub(this.cost())
                 if (hasUpgrade("n", 11)) {
-                    setBuyableAmount(this.layer, this.id, player.s.points.div(100e12).log(5).add(1).floor())
+                    setBuyableAmount(this.layer, this.id, player.s.points.mul(runeEffect("Star Buyable 1 costs")).div(100e12).log(5).add(1).floor())
                 } else {
                     setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
                 }
@@ -632,7 +689,7 @@ addLayer("s", {
             title: "Buy Star Increaser",
             unlocked() { return (hasUpgrade('g', 12)) },
             cost(x) {
-                return new Decimal(20e15).mul(Decimal.pow(7, x)).floor()
+                return new Decimal(20e15).mul(Decimal.pow(7, x)).div(runeEffect("Star Buyable 2 costs")).floor()
             },
             display() {
                 let dis = "Cost: " + notationChooser(tmp[this.layer].buyables[this.id].cost) + " Stars. <br>"
@@ -650,7 +707,7 @@ addLayer("s", {
             buy() {
                 if (!hasUpgrade("n", 11) && player.s.points.sub(this.cost()).gte(1)) player.s.points = player.s.points.sub(this.cost())
                 if (hasUpgrade("n", 11)) {
-                    setBuyableAmount(this.layer, this.id, player.s.points.div(20e15).log(7).add(1).floor())
+                    setBuyableAmount(this.layer, this.id, player.s.points.mul(runeEffect("Star Buyable 2 costs")).div(20e15).log(7).add(1).floor())
                 } else {
                     setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
                 }
@@ -728,7 +785,7 @@ addLayer("s", {
             title: "Buy Nebula Increaser",
             unlocked() { return (hasUpgrade('s', 41)) },
             cost(x) {
-                return new Decimal("e25000").mul(Decimal.pow(1e120, x)).floor()
+                return new Decimal("e25000").mul(Decimal.pow(1e120, x)).div(runeEffect("Star Buyable 4 costs")).floor()
             },
             display() {
                 let dis = "Cost: " + notationChooser(tmp[this.layer].buyables[this.id].cost) + " Stars. <br>"
@@ -746,7 +803,7 @@ addLayer("s", {
             buy() {
                 if (!hasUpgrade("n", 11) && player.s.points.sub(this.cost()).gte(1)) player.s.points = player.s.points.sub(this.cost())
                 if (hasUpgrade("n", 14)) {
-                    setBuyableAmount(this.layer, this.id, player.s.points.div("e25000").log(1e120).add(1).floor())
+                    setBuyableAmount(this.layer, this.id, player.s.points.mul(runeEffect("Star Buyable 4 costs")).div("e25000").log(1e120).add(1).floor())
                 } else {
                     setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
                 }
@@ -840,6 +897,7 @@ addLayer("s", {
         if (layers.g.effect().gte(1)) gain = gain.times(layers.g.effect())
 		gain = gain.times(buyableEffect("s", 12))
         if (hasMilestone("st", 6)) gain = gain.times(Decimal.max(Decimal.log2(player.st.points), new Decimal(1)))
+        gain = gain.mul(runeEffect("Stars"))
         return gain
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -861,12 +919,26 @@ addLayer("s", {
     ],
     layerShown(){return true},
     update(diff) {
+        // Refresh fixed rune definitions on existing saves after a code update.
+        Object.assign(player.s.runes, copyRuneConfig())
+        ensureRuneProgress()
+        if (player.s.pressesMilestonesVersion !== 1) {
+            // The previous MS6 was earned by obtaining Transform.
+            if (player.s.clicks.lt(250e9)) player.s.milestones = player.s.milestones.filter(id => String(id) !== "6")
+            player.s.pressesMilestonesVersion = 1
+        }
+        updateEffects()
+        this.clickCalc()
+        this.multCalc()
         player.a.timeSinceLastReset = player.timePlayed - player.a.timestars
         player.a.csps = getResetGain("s").div(Math.max(player.a.timeSinceLastReset, 0.01))
-        let bulk = new Decimal(1)
+        let bulk = new Decimal(1).add(runeBulkBonus())
         if (hasMilestone("s",5)) bulk = bulk.add(3)
+        if (hasMilestone("s",13)) bulk = bulk.add(10)
+        if (hasMilestone("s",6)) bulk = bulk.mul(2.2)
+        bulk = bulk.floor()
         player.s.runes.bulk = bulk
-        let luck = new Decimal(1)
+        let luck = runeEffect("Presses Rune Luck").mul(globalRuneLuck())
         if (hasMilestone("s", 5)) luck = luck.mul(3)
         player.s.runes.luck = luck
     },
