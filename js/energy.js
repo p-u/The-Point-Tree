@@ -551,7 +551,7 @@ addLayer("e", {
                 unlocked() { return hasUpgrade("e", 84) },
             },
             92: {
-                title: "Reaching e130 Million PF",
+                title: "Reaching e130M PF",
                 description: "xe350e3 PF",
                 cost: new Decimal("5e659"),
                 unlocked() { return hasUpgrade("e", 91) },

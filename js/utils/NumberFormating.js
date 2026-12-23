@@ -11,9 +11,9 @@ function exponentialFormat(num, precision, mantissa = true) {
    if (Number(mantissaText) === 1) mantissaText = "1"
    else mantissaText = mantissaText.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "")
    if (options.notation === 'mixed scientific' || options.notation === 'default') {
-       if (e.gte(1e6) && e.lt("1e303")) {
+       if (e.gte(1e6) && e.lt("1e100")) {
            e = standardFormat(e, 7)
-       } else if (e.gte("1e303")) {
+       } else if (e.gte("1e100")) {
            let exponentMagnitude = e.log10().floor()
            let exponentMantissa = e.div(Decimal.pow(10, exponentMagnitude))
            let exponentMantissaText = exponentMantissa.toStringWithDecimalPlaces(7)
@@ -232,6 +232,40 @@ function notationChooser(decimal, precision=3) {
 
 function notationChooserText(text) {
    if (typeof text !== "string") return text
+   // Alphabetic tokens survive the numeric formatting pass unchanged.
+   const tokenLabel = index => {
+       let label = ""
+       do {
+           label = String.fromCharCode(65 + index % 26) + label
+           index = Math.floor(index / 26) - 1
+       } while (index >= 0)
+       return label
+   }
+   const labelIndex = label => {
+       let index = 0
+       for (const character of label) index = index * 26 + character.charCodeAt(0) - 64
+       return index - 1
+   }
+   const mixedValues = []
+   // Exponents with standard suffixes are already formatted. Keep the entire
+   // expression together when a tooltip is formatted a second time.
+   if (options.notation === "mixed scientific" || options.notation === "default")
+       text = text.replace(/(?<![A-WYZa-wyz0-9.])(?:\d+(?:\.\d+)?)?e\d+(?:\.\d+)?(?:QaVg|QiVg|SxVg|SpVg|OcVg|NoVg|Qad|Qid|Sxd|Spd|Ocd|Nod|Qd|Qn|Qa|Qi|Qt|Sx|Sp|Oc|No|De|Ud|Dd|Td|UVg|DVg|TVg|Vg|[KMBT])(?![A-Za-z0-9])/g, value => {
+       const compact = value.replace(/(\.\d*?[1-9])0+(?=[A-Za-z])/, "$1").replace(/\.0+(?=[A-Za-z])/, ".0")
+       mixedValues.push(compact)
+       return "__MIXED_VALUE_" + tokenLabel(mixedValues.length - 1) + "__"
+   })
+   const compactValues = []
+   text = text.replace(/e?\d+\.\d*?0+(?:QaVg|QiVg|SxVg|SpVg|OcVg|NoVg|Qad|Qid|Sxd|Spd|Ocd|Nod|Qd|Qn|Qa|Qi|Qt|Sx|Sp|Oc|No|De|Ud|Dd|Td|UVg|DVg|TVg|Vg|[KMBT])/g, value => {
+       const compact = value.replace(/(\.\d*?[1-9])0+(?=[A-Za-z])/, "$1").replace(/\.0+(?=[A-Za-z])/, ".0")
+       compactValues.push(compact)
+       return "__COMPACT_VALUE_" + tokenLabel(compactValues.length - 1) + "__"
+   })
+   const layeredValues = []
+   text = text.replace(/\(e\^[\d,.eE+-]+\)[\d.eE+-]+/g, value => {
+       layeredValues.push(value)
+       return "__LAYER_VALUE_" + tokenLabel(layeredValues.length - 1) + "__"
+   })
 
    const birdArrayNotation = []
    const birdArrayToken = index => {
@@ -273,8 +307,8 @@ function notationChooserText(text) {
    const formatLiteral = literal => {
        try {
            let value = literal.replace(/[,\s]/g, "")
-           const suffixPowers = { K: 3, M: 6, B: 9, T: 12, Qd: 15, Qa: 15, Qi: 18, Qn: 18, Sx: 21, Sp: 24, Oc: 27, No: 30, De: 33, Ud: 36, Dd: 39, Td: 42, Qad: 45, Qid: 48, Sxd: 51, Spd: 54, Ocd: 57, Nod: 60, Vg: 63, UVg: 66, DVg: 69, TVg: 72, QaVg: 75, QiVg: 78, SxVg: 81, SpVg: 84, OcVg: 87, NoVg: 90 }
-           const shorthand = value.match(/^(e)?([\d.]+)(QaVg|QiVg|SxVg|SpVg|OcVg|NoVg|Qad|Qid|Sxd|Spd|Ocd|Nod|Qd|Qn|Qa|Qi|Sx|Sp|Oc|No|De|Ud|Dd|Td|UVg|DVg|TVg|Vg|[KMBT])$/i)
+           const suffixPowers = { K: 3, M: 6, B: 9, T: 12, Qd: 15, Qa: 15, Qi: 18, Qt: 18, Qn: 18, Sx: 21, Sp: 24, Oc: 27, No: 30, De: 33, Ud: 36, Dd: 39, Td: 42, Qad: 45, Qid: 48, Sxd: 51, Spd: 54, Ocd: 57, Nod: 60, Vg: 63, UVg: 66, DVg: 69, TVg: 72, QaVg: 75, QiVg: 78, SxVg: 81, SpVg: 84, OcVg: 87, NoVg: 90 }
+           const shorthand = value.match(/^(e)?([\d.]+)(QaVg|QiVg|SxVg|SpVg|OcVg|NoVg|Qad|Qid|Sxd|Spd|Ocd|Nod|Qd|Qn|Qa|Qi|Qt|Sx|Sp|Oc|No|De|Ud|Dd|Td|UVg|DVg|TVg|Vg|[KMBT])$/i)
            if (shorthand) {
                const prefix = shorthand[1]
                const suffixKey = Object.keys(suffixPowers).find(key => key.toUpperCase() === shorthand[3].toUpperCase())
@@ -288,7 +322,7 @@ function notationChooserText(text) {
        }
    }
 
-   let formatted = protectedText.replace(/(?<![A-WYZa-wyz0-9.])(?:e{1,2}[+-]?[\d,]+(?:\.\d+)?|\d[\d,]*(?:\.\d+)?)(?:e{1,2}[+-]?[\d,]+(?:\.\d+)?)*(?:\s*(?:QaVg|QiVg|SxVg|SpVg|OcVg|NoVg|Qad|Qid|Sxd|Spd|Ocd|Nod|Qd|Qn|Qa|Qi|Sx|Sp|Oc|No|De|Ud|Dd|Td|UVg|DVg|TVg|Vg|[KMBT]))?(?![A-Za-z0-9.])/gi, (literal, offset, whole) => {
+   let formatted = protectedText.replace(/(?<![A-WYZa-wyz0-9.])(?:e{1,2}[+-]?[\d,]+(?:\.\d+)?|\d[\d,]*(?:\.\d+)?)(?:e{1,2}[+-]?[\d,]+(?:\.\d+)?)*(?:\s*(?:QaVg|QiVg|SxVg|SpVg|OcVg|NoVg|Qad|Qid|Sxd|Spd|Ocd|Nod|Qd|Qn|Qa|Qi|Qt|Sx|Sp|Oc|No|De|Ud|Dd|Td|UVg|DVg|TVg|Vg|[KMBT]))?(?![A-Za-z0-9.])/gi, (literal, offset, whole) => {
        const before = whole.slice(Math.max(0, offset - 1), offset)
        const after = whole.slice(offset + literal.length, offset + literal.length + 1)
        const isValue = /[xe+\-^]/i.test(before) || /[xe]/i.test(after) || /Sacrifice\s*$/i.test(whole.slice(0, offset)) || /\s*(?:PF|BP|RP|PP|MP|SP|EP|EC|Cells?|Water|Energy|Era|Mega|Supreme|Rebirth|Prestige|Basic|Mastery|Luck|RNG|Void|Sac(?:rifices?)?|Points?|Watts?|Crystals?)\b/i.test(whole.slice(offset + literal.length))
@@ -302,10 +336,14 @@ function notationChooserText(text) {
    })
 
    return formatted
+       .replace(/__LAYER_VALUE_([A-Z]+)__/g, (token, label) => layeredValues[labelIndex(label)] || token)
+       .replace(/__COMPACT_VALUE_([A-Z]+)__/g, (token, label) => compactValues[labelIndex(label)] || token)
+       .replace(/__MIXED_VALUE_([A-Z]+)__/g, (token, label) => mixedValues[labelIndex(label)] || token)
 }
 
 
 function notationChooserMinigame(decimal) {
+   decimal = new Decimal(decimal)
    if (options.notation === 'infinity') {
        return infinityFormat(decimal, precision=10)
    } else if (options.notation === 'scientific'){
@@ -341,6 +379,50 @@ function infinityFormat(decimal, precision=3) {
 
 
 
+// Keep the lowest exponent's significant digits when formatting layered numbers.
+function formatScientificNumber(num, precision = 3) {
+    const mixed = options.notation === "mixed scientific" || options.notation === "default"
+    const scientific2 = options.notation === "scientific2"
+    const digits = Math.min(Math.max(precision, 0), 12)
+    const trim = value => value.toFixed(digits).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "")
+    const mixedExponent = exponent => standardFormat(new Decimal(exponent), 7)
+        .replace(/(\.\d*?[1-9])0+(?=[A-Za-z]|$)/g, "$1")
+        .replace(/\.0+(?=[A-Za-z]|$)/g, "")
+        .replace(/Qi$/, "Qt")
+    const exponentText = exponent => {
+        if (mixed && exponent >= 1e6 && exponent < 1e15) {
+            return mixedExponent(exponent)
+        }
+        return exponent.toLocaleString("en-US", { useGrouping: true, maximumFractionDigits: 0 })
+    }
+    const parts = magnitude => {
+        let exponent = Math.floor(magnitude)
+        let coefficient = Math.pow(10, magnitude - exponent)
+        if (Number(coefficient.toFixed(digits)) >= 10) {
+            coefficient = 1
+            exponent++
+        }
+        return trim(coefficient) + (scientific2 ? "x10^" : "e") + exponentText(exponent)
+    }
+    if (num.layer <= 1) {
+        return parts(num.layer === 0 ? Math.log10(num.toNumber()) : num.mag)
+    }
+    // A layered value has an exponent that can itself be shown in standard
+    // notation. For example, 10^(10^20) is 1e100Qt.
+    if (mixed && num.mag >= 0 && num.mag < 100 && num.layer <= 12) {
+        return "1e".repeat(num.layer - 1) + mixedExponent(Decimal.pow(10, num.mag))
+    }
+    if (num.layer > 12) {
+        return "(e^" + num.layer.toLocaleString("en-US") + ")" + Number(num.mag.toPrecision(digits + 1))
+    }
+    let result = parts(num.mag)
+    if (scientific2) {
+        for (let layer = 1; layer < num.layer; layer++) result = "10^(" + result + ")"
+        return result
+    }
+    return "e1".repeat(num.layer - 2) + "e" + result
+}
+
 function format(decimal, precision = 3, small) {
    small = small || modInfo.allowSmall
    decimal = new Decimal(decimal)
@@ -350,8 +432,13 @@ function format(decimal, precision = 3, small) {
    }
    if (decimal.sign < 0) return "-" + format(decimal.neg(), precision, small)
    if (decimal.mag == Number.POSITIVE_INFINITY) return "Infinity"
+   if ((options.notation === "scientific" || options.notation === "scientific2" || options.notation === "mixed scientific" || options.notation === "default") &&
+       decimal.gte(1e9) && !(decimal.lt("1e100") &&
+       (options.notation === "mixed scientific" || options.notation === "default"))) {
+       return formatScientificNumber(decimal, precision)
+   }
    if (options.notation === 'mixed scientific' || options.notation === 'default') {
-       if (decimal.lt("1e303") && decimal.gte(1e9)) return standardFormat(decimal, precision)
+       if (decimal.lt("1e100") && decimal.gte(1e9)) return standardFormat(decimal, precision)
    }
    if (decimal.gte("eeee1000")) {
        var slog = decimal.slog()

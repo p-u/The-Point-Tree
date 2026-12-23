@@ -55,7 +55,7 @@ addLayer("sa", {
         },
         "Minigame": {
             content: [
-                ["display-text", "For easier reading of the large numbers in this minigame, Scientific notation is recommended. Hold Multiplier means only when one holds the button (enter key not included); you get X times the effective click (boosts effect, button presses, minigame points etc)"],
+                ["display-text", "Hold Multiplier means only when one holds the button (enter key not included); you get X times the effective click (boosts effect, button presses, addition or subtraction of minigame points etc)"],
                 "blank",
                 ["clickables", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]],
                 "blank",
@@ -1282,7 +1282,7 @@ addLayer("sa", {
             }
         },
         155: {
-            name: "Astronomical (ee15e)",
+            name: "Astronomical (ee15k)",
             done() {
                    if (player.sa.minigameNum.gte("ee15000")) {
                     if (hasAchievement("sa", 154)) {
@@ -3418,13 +3418,13 @@ addLayer("sa", {
             unlocked() { return (hasMilestone("sa", 10) && hasMilestone("era", 2))},
         },
         12: {
-            requirementDescription: "Minigame Milestone 12: F1e12, or e(1e12) Number",
+            requirementDescription: "Minigame Milestone 12: Number layer >= 1e12",
             effectDescription: "The layer *= button is now 1.5 times stronger. Every 0.05 seconds, passively generates the Layer *= button (click, not hold part) [doesn't work if layer>e308], with 1/20 of the effect. Hold mult is increased to 7. Also, total multiplier on RNG Points is now 3.5x.",
             done() { return player.sa.minigameNum.layer >= 999999999999.99 },
             unlocked() { return (hasMilestone("sa", 11) && hasMilestone("era", 2))},
         },
         13: {
-            requirementDescription: "Minigame Milestone 13: F1e20, or e(1e20) Number [NEXT 4 MILESTONES, REQUIRES ERA 3]",
+            requirementDescription: "Minigame Milestone 13: Number layer >= 1e20 [NEXT 4 MILESTONES, REQUIRES ERA 3]",
             effectDescription: "The layer *= button is now 2 times stronger. Passive button has 4x the effect. Hold mult is increased to 8. Also, total multiplier on RNG Points is now 4x.",
             done() { return player.sa.minigameNum.layer >= 99999999999999999999.99 },
             unlocked() { return (hasMilestone("sa", 12) && hasMilestone("era", 2))},
