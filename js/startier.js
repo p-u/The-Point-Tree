@@ -1034,6 +1034,7 @@ addLayer("st", {
                 let bestNotationMult = new Decimal(12)
                 if ((hasUpgrade("st", 54) && player.st.research.gte(2.5e246) && getBuyableAmount("st", 11).gte(281)) || hasUpgrade("st", 55)) {
                     bestNotationMult = new Decimal(25)
+                    if (options.notation === 'blind') notationMult = new Decimal(75)
                 }
                 notationMult = bestNotationMult.mul(1.2)
             }
@@ -1103,12 +1104,18 @@ addLayer("st", {
             if (hasUpgrade("st", 34)) gain = gain.mul(upgradeEffect("st", 34))
             if (hasUpgrade("st", 52)) gain = gain.mul(upgradeEffect("st", 52))
             if ((hasUpgrade("st", 54) && player.st.research.gte(2.5e246) && getBuyableAmount("st", 11).gte(281)) || hasUpgrade("st", 55)) {
-                if (backToDefault || options.notation !== 'blind') {
+                if (options.notation !== 'blind') {
                     gain = gain.mul(notationMult)
                     if (player.st.research.lt(0)) player.st.research = new Decimal(1000)
                 }
             } else {
                 if (hasUpgrade("st", 22)) gain = gain.mul(notationMult)
+            }
+            // in case (!)
+            if (options.notation !== 'blind') {
+                if (player.st.research.abs().gte(180) && player.st.research.sign == -1) {
+                    player.st.research = new Decimal(1000)
+                }
             }
             
             if (hasUpgrade("st", 33)) gain = gain.mul(themeMult)

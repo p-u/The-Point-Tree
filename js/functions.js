@@ -56,6 +56,25 @@ function globalRuneLuck() {
     return hasMilestone("s", 6) ? new Decimal(1.5) : new Decimal(1)
 }
 
+function runeCurrencyUnlocked(currency) {
+    switch (currency) {
+        case "Sparks": return true
+        case "Stars": return true
+        case "Presses": return true
+        case "Presses Rune Luck": return true
+        case "Presses Rune Bulk": return true
+        case "Galaxies": return hasMilestone("st", 5) || player.g.unlocked || player.g.points.gte(1)
+        case "Nebulae": return hasMilestone("st", 15) || player.n.unlocked || player.n.points.gte(1)
+        case "Research": return hasMilestone("st", 25)
+        case "Star Buyable 1 costs": return hasMilestone("st", 5)
+        case "Star Buyable 2 costs": return hasUpgrade("g", 12)
+        case "Star Buyable 4 costs": return hasUpgrade("s", 41)
+        case "Madness Challenge Currencies": return false
+        case "Universes": return false
+        default: return false
+    }
+}
+
 function ensureRuneProgress() {
     let runes = player.s.runes
     for (let i = 0; i < runes.name.length; i++) {

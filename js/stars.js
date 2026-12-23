@@ -144,6 +144,10 @@ addLayer("s", {
                     }], 
                     "blank",
                    ["display-text", function() {
+                        return "<h3> NOTE: SOME RUNES CURRENCY BOOSTS MAY NOT HAVE BEEN IMPLEMENTED YET! </h3>"
+                    }],
+                    "blank",
+                   ["display-text", function() {
                         let a = `<table>
                                 <tr>
                                     <th>Rune Name</th>
@@ -154,7 +158,7 @@ addLayer("s", {
                             a = a + `<tr>
                                     <td><span style="color: #${player.s.runes.color[i]};">${player.s.runes.name[i]}</span></td>`
                             if (player.s.runes.obtained[i] > 0) {
-                                a = a + `<td>1/${notationChooser(player.s.runes.baseChance[i])}</td>
+                                a = a + `<td>1/${notationChooser(new Decimal(player.s.runes.baseChance[i]))}</td>
                                         <td>1/${notationChooser(new Decimal(player.s.runes.baseChance[i]).div(player.s.runes.luck).max(1))}</td>
                                          </tr>`
                             } else {
@@ -180,7 +184,7 @@ addLayer("s", {
                     "blank",
                    ["display-text", function() {
                         return "<h2> Runes Obtained </h2>"
-                    }], 
+                    }],
                     "blank",
                    ["display-text", function() {
                         let a = `<table>
@@ -193,7 +197,7 @@ addLayer("s", {
                             a = a + `<tr>
                                     <td><span style="color: #${player.s.runes.color[i]};">${player.s.runes.name[i]}</span></td>`
                             if (player.s.runes.obtained[i] > 0) {
-                                a = a + `<td>Level ${player.s.runes.level[i]} (${notationChooser(player.s.runes.obtained[i])}/${notationChooser(player.s.runes.nextLevelRunes[i])} runes to Level Up)</td>`
+                                a = a + `<td>Level ${player.s.runes.level[i]} (${notationChooser(new Decimal(player.s.runes.obtained[i]))}/${notationChooser(new Decimal(player.s.runes.nextLevelRunes[i]))} runes to Level Up)</td>`
                                 for (let j = 0; j < player.s.runes.effect[i].length; j++) {
                                     if (j == 0) {
                                         a = a + `<td>`
@@ -209,6 +213,11 @@ addLayer("s", {
                                         if (i == 9) {
                                             a = a + "[ONE-TIME] Unlock Presses Milestones 4X and 5X. Also unlock 'Back to Default': every notation, theme, and Action Mode uses 1.2× its category's highest available Research multiplier. Blind still drains Research once its drain unlocks. "
                                         }
+                                    }
+                                    if (!runeCurrencyUnlocked(player.s.runes.effectCurrency[i][j])) {
+                                        a = a + "[CURRENCY NOT UNLOCKED]"
+                                        a = a + (j == player.s.runes.effect[i].length - 1 ? "</td>" : ", ")
+                                        continue
                                     }
                                     var currencyColor = ""
                                     if (player.s.runes.effectCurrency[i][j].toLowerCase().includes("star")) {
@@ -243,7 +252,7 @@ addLayer("s", {
                                     if (player.s.runes.effectCurrency[i][j].includes("Bulk")) {
                                         prefix = "+"
                                     }
-                                    a = a + `${prefix}${notationChooser(player.s.runes.effect[i][j])} <span style="color: ${currencyColor};">${player.s.runes.effectCurrency[i][j]}</span> ${maxrune}`
+                                    a = a + `${prefix}${notationChooser(new Decimal(player.s.runes.effect[i][j]))} <span style="color: ${currencyColor};">${player.s.runes.effectCurrency[i][j]}</span> ${maxrune}`
                                     if (j == (player.s.runes.effect[i].length - 1)) {
                                         a = a + `</td>`
                                     } else {
@@ -842,7 +851,7 @@ addLayer("s", {
               if ((hasMilestone('st', 7)) && hasUpgrade(this.layer, i+v*10)) keptUpgrades.push(i+v*10)
             }
         }
-        let keep = ["clicks", "cmult", "cpc", "nebbyauto", "runes"];
+        let keep = ["clicks", "cmult", "cpc", "nebbyauto", "runes", "milestones", "pressesMilestonesVersion"];
     
         // Stage 4: Perform the actual data reset
         layerDataReset(this.layer, keep);
