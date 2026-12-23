@@ -22,7 +22,7 @@ let modInfo = {
 // Set your version in num and name
 let VERSION = {
 	num: "0.85",
-	name: "New Feature, Clicks, 34/40 Progression Upgrades",
+	name: "New Feature, Clicks, 34/40 Progression Upgrades + RUNES!!!",
 }
 
 let changelog = `<h1>Changelog:</h1><br>v0.75: 30 Progression Upgrades<br> v0.85: Research, Clicks, 34 Progression Upgrades`
